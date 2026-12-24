@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
       - name: Set lab directory
         run: echo "CLEVERMAN_LAB=$RUNNER_TEMP/cleverman-lab/26.3" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
@@ -45,7 +45,7 @@ jobs:
           path: |
             build/lib
             build/bundle.jar
-            ${{ runner.temp }}/cleverman-lab/26.3/*.jar
+            ${{ env.CLEVERMAN_LAB }}/*.jar
           key: cleverman-deps-${{ runner.os }}-mc26.3-loader0.20.1-v1
 
       - name: Download Minecraft server and Fabric dependencies
@@ -55,12 +55,10 @@ jobs:
         run: python build.py
 
       - name: Upload mod jar
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cleverman-build
           path: build/cleverman.jar
-          if-no-files-found: warn
 
   auto-merge:
     name: Auto-merge
