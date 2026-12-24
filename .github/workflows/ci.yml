@@ -19,11 +19,14 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: archive/version_261225
     steps:
+      - uses: actions/checkout@v4
+
       - name: Set lab directory
         run: echo "CLEVERMAN_LAB=$RUNNER_TEMP/cleverman-lab/26.3" >> "$GITHUB_ENV"
-
-      - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
@@ -34,7 +37,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: archive/version_261225/requirements.txt
 
       - name: Install Python dependencies
         run: python -m pip install -r requirements.txt
@@ -43,8 +46,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            build/lib
-            build/bundle.jar
+            archive/version_261225/build/lib
+            archive/version_261225/build/bundle.jar
             ${{ env.CLEVERMAN_LAB }}/*.jar
           key: cleverman-deps-${{ runner.os }}-mc26.3-loader0.20.1-v1
 
@@ -58,7 +61,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cleverman-build
-          path: build/cleverman.jar
+          path: archive/version_261225/build/cleverman.jar
 
   auto-merge:
     name: Auto-merge
