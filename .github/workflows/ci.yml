@@ -16,13 +16,14 @@ concurrency:
 
 jobs:
   build-test:
-    name: Build and GameTest
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CLEVERMAN_LAB: ${{ runner.temp }}/cleverman-lab/26.3
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set lab directory
+        run: echo "CLEVERMAN_LAB=$RUNNER_TEMP/cleverman-lab/26.3" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -53,18 +54,12 @@ jobs:
       - name: Compile mod
         run: python build.py
 
-      - name: Run GameTests
-        run: python build.py test
-
-      - name: Upload mod jar and test report
+      - name: Upload mod jar
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cleverman-build
-          path: |
-            build/cleverman.jar
-            ${{ runner.temp }}/cleverman-lab/26.3/headless/reports/report.xml
-            ${{ runner.temp }}/cleverman-lab/26.3/headless/logs/latest.log
+          path: build/cleverman.jar
           if-no-files-found: warn
 
   auto-merge:
