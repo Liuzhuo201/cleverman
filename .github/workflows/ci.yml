@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test:
+  build:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -64,10 +64,11 @@ jobs:
 
   auto-merge:
     name: Auto-merge
-    needs: build-test
+    needs: build
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false &&
+      github.event.pull_request.auto_merge == null &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
