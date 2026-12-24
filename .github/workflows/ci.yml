@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test:
+  build:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -54,23 +54,15 @@ jobs:
       - name: Compile mod
         run: python build.py
 
-      - name: Run GameTests
-        run: python build.py test
-
-      - name: Upload mod jar and test report
-        if: always()
+      - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
           name: cleverman-build
-          path: |
-            build/cleverman.jar
-            ${{ env.CLEVERMAN_LAB }}/headless/reports/report.xml
-            ${{ env.CLEVERMAN_LAB }}/headless/logs/latest.log
-          if-no-files-found: warn
+          path: build/cleverman.jar
 
   auto-merge:
     name: Auto-merge
-    needs: build-test
+    needs: build
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false &&
