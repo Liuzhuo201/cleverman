@@ -3,3 +3,6 @@ __pycache__/
 
 .codex/
 .ruff_cache/
+.env
+.env.*
+runs/

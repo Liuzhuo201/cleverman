@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cleverman · Tick inspector</title>
+<style>
+body{background:#10191d;color:#e1eceb;font:16px system-ui;max-width:1150px;margin:auto;padding:3vw}
+h1{letter-spacing:-1px}button,select{font:inherit;background:#20454a;color:white;border:1px solid #44847a;padding:6px 12px;border-radius:5px}
+input{width:55%;accent-color:#62dfb5}main{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+canvas{width:100%;image-rendering:pixelated}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 monospace;margin:0}
+p{color:#9abbb7}b{color:#6dedbf}@media(max-width:760px){main{display:block}}
+</style>
+<h1>Cleverman · Tick inspector</h1>
+<p>North ↑ &nbsp; East → &nbsp; Mint arrow = player &nbsp; Red = wool &nbsp; Dark = air &nbsp; Blue = water</p>
+<button id="play">Play</button> <button id="back">−1</button> <button id="next">+1</button>
+<input type="range" id="bar" min="0" value="0"> <b id="counter"></b>
+<p>Layer relative to feet <select id="layer"></select> &nbsp; Hover over a cell for its exact state.</p>
+<main><section><canvas id="map" width="544" height="544"></canvas><pre id="cell"></pre></section>
+<pre id="details"></pre></main>
+<script>
+const data=/*TRACE*/[], el=id=>document.getElementById(id), slider=el('bar'), layer=el('layer'),
+canvas=el('map'), ctx=canvas.getContext('2d'), palette=data.flatMap(f=>f.palette);
+slider.max=data.length-1;
+for(let i=8;i>=-8;i--)layer.add(new Option(String(i),i,false,i===0));
+let grid=new Map(),origin,timer;
+function draw(){
+ const t=+slider.value, f=data[t],o=f.obs;
+ grid.clear();
+ for(let i=t-t%100;i<=t;i++)for(const [x,y,z,k] of data[i].cells)grid.set([x,y,z].join(),k);
+ const [x,y,z]=o.position.map(Math.floor);origin=[x-8,y+Number(layer.value),z-8];
+ for(let j=0;j<17;j++)for(let i=0;i<17;i++){
+  const state=palette[grid.get([origin[0]+i,origin[1],origin[2]+j].join())].state;
+  ctx.fillStyle=state.includes('red_wool')?'#fa4148':state.includes('air}')?'#162326':state.includes('water}')?'#2878ae':
+    /leaf|leaves|grass/.test(state)?'#658f54':/dirt|log|sand/.test(state)?'#aa855f':'#747b83';
+  ctx.fillRect(i*32,j*32,31,31);
+ }
+ ctx.save();ctx.translate((o.position[0]-x+8)*32,(o.position[2]-z+8)*32);
+ ctx.rotate(o.yaw*Math.PI/180);ctx.fillStyle='#6dedbf';ctx.beginPath();ctx.moveTo(0,16);
+ ctx.lineTo(-9,-8);ctx.lineTo(9,-8);ctx.closePath();ctx.fill();ctx.restore();
+ el('counter').textContent=t+' / '+slider.max;
+ const {rays,...pose}=o;
+ el('details').textContent=JSON.stringify({action:f.action,end:f.end,...pose},null,2);
+ el('cell').textContent='';
+}
+canvas.onmousemove=e=>{
+ const r=canvas.getBoundingClientRect(),p=[origin[0]+Math.floor(17*(e.clientX-r.left)/r.width),origin[1],origin[2]+Math.floor(17*(e.clientY-r.top)/r.height)];
+ el('cell').textContent=p.join(', ')+' '+JSON.stringify(palette[grid.get(p.join())],null,2);
+};
+slider.oninput=layer.onchange=draw;
+el('back').onclick=()=>{slider.stepDown();draw()};
+el('next').onclick=()=>{slider.stepUp();draw()};
+el('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;el('play').textContent='Play';return}
+ if(slider.value===slider.max)slider.value=0;
+ el('play').textContent='Pause';timer=setInterval(()=>{el('next').click();if(slider.value===slider.max)el('play').click()},100);
+};
+draw();
+</script>
