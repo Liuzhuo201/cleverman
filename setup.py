@@ -1,11 +1,12 @@
 import concurrent.futures
 import hashlib
+import os
 import pathlib
 import zipfile
 
 import requests
 
-base = pathlib.Path("D:/mc/Cleverman-lab/26.3")
+base = pathlib.Path(os.environ.get("CLEVERMAN_LAB", "D:/mc/Cleverman-lab/26.3"))
 base.mkdir(parents=True, exist_ok=True)
 lib = pathlib.Path("build/lib")
 lib.mkdir(exist_ok=True, parents=True)
