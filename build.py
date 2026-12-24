@@ -5,11 +5,12 @@ import sys
 from pathlib import Path
 
 build = Path("build").resolve()
-lab = Path("D:/mc/Cleverman-lab/26.3")
+lab = Path(os.environ.get("CLEVERMAN_LAB", "D:/mc/Cleverman-lab/26.3")).resolve()
 lib = build / "lib"
 game = lab / "headless"
 mods = game / "mods"
 mods.mkdir(exist_ok=True, parents=True)
+(game / "reports").mkdir(exist_ok=True, parents=True)
 
 
 def compile_mod(folder, name):
