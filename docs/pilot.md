@@ -20,6 +20,10 @@ python -m harness frame "$run/1/dev" 0 --radius 2
 
 Open the HTML file locally. Scrub the timeline, choose any height layer and hover over a cell. The arrow shows the player's location and yaw. The right panel shows exact pose, pitch, collision flags and controls. For full precision including all rays and all 4,913 cells, omit the radius argument in the frame command. Tick t shows the state before the displayed command. Tick t+1 shows its effect. The terminal frame has no next action.
 
+## Build check
+
+Run `python -m unittest discover -v` for local tests. Set `$env:CLEVERMAN_INTEGRATION='1'` in PowerShell before running the same command to include the CI smoke test. It compiles the active adapter, runs Scout on public seed 7 and checks the score, termination and tick sequence. It requires no model credentials. Add tests in discoverable `test_*.py` files.
+
 ## Run directories
 
 Keep one trial per `runs/YYYYMMDDTHHMMSSZ-xxxxxxxx-label/` directory. The timestamp uses UTC and the eight random hexadecimal digits distinguish simultaneous starts. The label defaults to the policy filename stem or `deepseek-flash`. The CLI prints the path and records the directory name as `run_id` in `manifest.json`. Keep the report and manifest at the root, submissions in numbered folders, development artifacts under `N/dev/`, and the final evaluation under `holdout/`. Save replays alongside their source trace.
