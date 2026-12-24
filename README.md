@@ -1,5 +1,9 @@
 # Cleverman 0.8
 
+updated on Dec.24th, 2026  
+
+---  
+
 See the [day and night survival guide](SURVIVAL_GUIDE.md) for conditional rules, equipment requirements, commands and experiments. Night hunting is enabled by default when equipped.
 
 Experimental server-side Fabric mod for Minecraft Java 26.3. Each controlled Carpet fake player has an independent controller. Use a disposable Overworld with cheats enabled, a daylight cycle, open grass, dirt and nearby livestock. The bot moves, consumes food and can die.
