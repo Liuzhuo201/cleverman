@@ -1,0 +1,92 @@
+{
+  "game": "26.3",
+  "difficulty": "peaceful",
+  "model": "deepseek-flash",
+  "source": "Replay of two live submissions after final snapshot reset fix",
+  "baseline": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "sha256": "f151f763be176ef2fed2a186a22205f9ffc3e17e810b1754b618b6a9e2283eeb",
+        "score": 1,
+        "ticks": 75,
+        "reason": "success",
+        "events": [
+          [
+            9,
+            "first sighting"
+          ]
+        ],
+        "snapshot": "f53dbf4099f2a2b419a55142e8f766e93252b0e29b90ae6d07c05f892e27d136",
+        "initial_frame": "153bbb284acb3d2441fbce2d9005b9a35e722fc0882613737760bc81c155aeb9"
+      }
+    ],
+    "status": "finished",
+    "selected": 1,
+    "development_best": 1,
+    "development_last": 1,
+    "holdout": {
+      "score": 1,
+      "ticks": 67,
+      "reason": "success",
+      "events": [
+        [
+          0,
+          "first sighting"
+        ]
+      ],
+      "snapshot": "979155a9e011313a5169b52e29ef393d332411249a21ff69fbb7f374ec270e21",
+      "initial_frame": "af99b7bd36a3417caeb6c7217eb4decea9418aeaa4e2eeafbd79302fb06fe43c"
+    },
+    "score": 1
+  },
+  "attempts": [
+    {
+      "score": 0,
+      "ticks": 600,
+      "reason": "timeout",
+      "events": [],
+      "snapshot": "f53dbf4099f2a2b419a55142e8f766e93252b0e29b90ae6d07c05f892e27d136",
+      "initial_frame": "153bbb284acb3d2441fbce2d9005b9a35e722fc0882613737760bc81c155aeb9",
+      "policy_sha256": "1be869d3622d2c50ad7f626bd9186eebc2364670ce5a933c9523f543de542975",
+      "usage": 1709
+    },
+    {
+      "score": 1,
+      "ticks": 381,
+      "reason": "success",
+      "events": [
+        [
+          77,
+          "wall contact for 8 ticks"
+        ],
+        [
+          193,
+          "first sighting"
+        ]
+      ],
+      "snapshot": "f53dbf4099f2a2b419a55142e8f766e93252b0e29b90ae6d07c05f892e27d136",
+      "initial_frame": "153bbb284acb3d2441fbce2d9005b9a35e722fc0882613737760bc81c155aeb9",
+      "policy_sha256": "f4ae94b2422e6806c5bc3bfbff63ebaa407a16d6d2d727b9f698314559d4d351",
+      "usage": 12637
+    }
+  ],
+  "holdout": {
+    "score": 1,
+    "ticks": 140,
+    "reason": "success",
+    "events": [
+      [
+        0,
+        "first sighting"
+      ]
+    ],
+    "snapshot": "979155a9e011313a5169b52e29ef393d332411249a21ff69fbb7f374ec270e21",
+    "initial_frame": "af99b7bd36a3417caeb6c7217eb4decea9418aeaa4e2eeafbd79302fb06fe43c"
+  },
+  "change": {
+    "action_edit": 0.98,
+    "aligned_ticks": 381,
+    "position_rmse_blocks": 23.789375506815606
+  }
+}

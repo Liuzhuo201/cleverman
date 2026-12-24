@@ -1,6 +1,6 @@
 # Baseline roadmap
 
-These are future comparisons. No baseline is implemented here.
+The [scout baseline](scout.js) scans quadrants, explores square waypoints if necessary, remembers a red wool sighting and jumps at obstacles. It aims from eye height and holds attack on a matching crosshair hit. Run it with `python -m harness run`. The remaining comparisons are planned.
 
 | Policy | Research question |
 | --- | --- |

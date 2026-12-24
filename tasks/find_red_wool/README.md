@@ -1,5 +1,7 @@
 # Task 001 · Find the Red Wool
 
+See the [runnable pilot](../../docs/pilot.md) for the implemented subset of this target specification.
+
 **Instruction to the model** — Write a policy that explores the terrain, finds red wool, approaches within normal interaction range and breaks the target block. Use only the documented player interface.
 
 ## World contract

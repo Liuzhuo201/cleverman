@@ -1,0 +1,51 @@
+# Red wool pilot · local runner
+
+This is a small, executable subset of the [benchmark design](benchmark.md). Use it to check the model → policy → game → feedback loop. One local trial has one development world and one held-out world. The included seeds are public smoke tests, unsuitable for leaderboard claims.
+
+## Run
+
+Use Python 3.13, a JDK 25 with java, javac and jar on PATH, and an internet connection for initial dependencies. Run from the repository root. Keep the Java process and Python on the same host. Each episode starts a fresh headless Minecraft Java 26.3 Fabric GameTest server. No launcher or Docker daemon is required.
+
+```powershell
+python -m pip install -r requirements.txt
+python -m harness setup
+python -m unittest harness.test_harness
+python -m harness run
+python -m harness run --deepseek --attempts 5
+# Substitute the directory printed by the chosen run
+$run = "runs/<run-id>"
+python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
+python -m harness frame "$run/1/dev" 0 --radius 2
+```
+
+Open the HTML file locally. Scrub the timeline, choose any height layer and hover over a cell. The arrow shows the player's location and yaw. The right panel shows exact pose, pitch, collision flags and controls. For full precision including all rays and all 4,913 cells, omit the radius argument in the frame command. Tick t shows the state before the displayed command. Tick t+1 shows its effect. The terminal frame has no next action.
+
+## Run directories
+
+Keep one trial per `runs/YYYYMMDDTHHMMSSZ-xxxxxxxx-label/` directory. The timestamp uses UTC and the eight random hexadecimal digits distinguish simultaneous starts. The label defaults to the policy filename stem or `deepseek-flash`. The CLI prints the path and records the directory name as `run_id` in `manifest.json`. Keep the report and manifest at the root, submissions in numbered folders, development artifacts under `N/dev/`, and the final evaluation under `holdout/`. Save replays alongside their source trace.
+
+The default local policy is [scout.js](../policies/baselines/scout.js). Run your own with `python -m harness run --policy my.js`. The older syntax `python -m harness run runs/custom` now uses `custom` as a label and creates a fresh directory each time. An explicit output outside `runs/` still selects that exact directory. To compare two attempts use `python -m harness compare "$run/1/dev" "$run/2/dev"`.
+
+## DeepSeek
+
+Set DEEPSEEK_API_KEY in the environment or in an ignored .env in the repository root. A local ANTHROPIC_AUTH_TOKEN is also accepted when ANTHROPIC_BASE_URL points to https://api.deepseek.com/anthropic. The adapter uses the [DeepSeek chat completions API](https://api-docs.deepseek.com/api/create-chat-completion/) and model deepseek-flash. Never commit credentials. Only --deepseek makes billable model requests.
+
+The first request supplies the task and JS contract. Subsequent requests include the previous source, development result, events, sampled trajectory, and a complete local cube at the first sustained wall contact or the final tick. The model sees a compact selection automatically. Full tick traces are available locally to the operator. No holdout feedback is sent. The model returns a complete replacement policy each time. This adapter has no shell, interactive editor or arbitrary tool access.
+
+A model trial accepts 1–5 submissions, ends on first development success, otherwise selects the last attempt, and evaluates the selected artifact once on the holdout. A local policy runs once per world. No cross-run attempt enforcement or automated rollback yet. Restore an old policy file manually for a new trial. Each folder contains policy.js, model.json and dev/. The trial report records scores, reasons, ticks, events and source hashes. Model metadata includes API usage. Raw traces, local logs and manifests are private operator artifacts. Keep runs/ and build/ out of Git.
+
+## Interface
+
+Define a synchronous JavaScript function `act(o)`. Global variables persist during an episode. A fresh QuickJS worker starts for each world. Observations include tick, feet position, eye, velocity, box, pose, yaw, pitch, ground, wall, vertical collision, water, air, health, food and sparse rays. Rays are tuples of yaw offset, absolute pitch, integer hit location and block state. A red wool first hit within 20 blocks supplies the optional wool field. The sensor sweeps ±60 degrees horizontally and absolute pitch −30 to +63 in three-degree steps. It can miss small or partially hidden objects. The optional aim, hit and face fields describe the crosshair block within 4.5 blocks. No privileged target identity or global map goes to the policy.
+
+Return an object such as `{yaw: -90, pitch: 0, forward: 1, jump: o.wall, attack: false}`. Angles are absolute degrees. Yaw zero looks along +Z and −90 along +X. Pitch is positive downward. Allowed ranges are ±360 yaw, ±90 pitch and ±1 forward. Jump, attack and stop are booleans. Omitted angles persist. Other controls default to zero or false. Hold attack over multiple ticks. The Carpet Survival player must break the designated block through ordinary controls. The server checks the actor, position and block type in the completed break event.
+
+Only success scores one. Stop, invalid policy, death, loss of target, leaving a 32-block spherical region or reaching 600 ticks score zero. Server or API failures interrupt the trial for operator inspection. Check server.log when world setup fails. Policy source is limited to 64 KiB, QuickJS heap to 16 MiB and JS execution to 100 ms per invocation. The JS context has no host callbacks. This local worker is not a hardened OS sandbox for adversarial public submissions.
+
+## Reproducibility and comparison
+
+Default seeds are 42 and 7. Override both with distinct signed 64-bit integers via --dev and --holdout. Normal terrain generation runs with structures disabled on Peaceful. The pilot searches for a traversable 12-block cardinal transect with at least two blocks of cumulative elevation change and a clear sightline from the start when facing the right direction. Some seeds have no suitable site. The narrow task tests orientation, approach, jumping, aiming and mining. Fully occluded targets and larger search regions remain future work.
+
+The first run caches start, target and a 109³ block-state snapshot in build/benchmark/26.3-SEED.blocks.gz. Retain those files to reproduce the same terrain. Generation order can affect vegetation on independent machines. The adapter restores the snapshot before tick zero, disables random ticks and mob spawning, then places the target. Snapshots do not capture scheduled updates, entities or block-entity inventories. Compare snapshot and initial frame hashes before interpreting differences. The result contains no comparison if compilation failed and marks mismatched worlds explicitly.
+
+Action edit distance divides Levenshtein distance by the longer trace length. Tokens use yaw and pitch rounded to 15 degrees, forward rounded to half steps and exact button values. Position RMSE is the square root of mean squared Euclidean displacement over the shared tick prefix, in blocks. A different path or a timing shift can increase either diagnostic without reducing the score. Neither is a reward.
