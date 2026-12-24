@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"cleverman","version":"0.8.0","name":"Cleverman","entrypoints":{"main":["clever.Cleverman"]},"depends":{"minecraft":"26.3","fabricloader":">=0.20.1","fabric-api":"*","carpet":">=26.3","java":">=25"}}

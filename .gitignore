@@ -1,0 +1,5 @@
+build/
+__pycache__/
+
+.codex/
+.ruff_cache/

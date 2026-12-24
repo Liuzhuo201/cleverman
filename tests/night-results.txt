@@ -1,0 +1,92 @@
+Cleverman 0.8.0   Minecraft Java 26.3   Fabric GameTest
+2026-12-23
+SHA-256  da55beac39487fc6f86e22fb6309c5c722bf246f3c72bdcd22e9509656ac912f
+
+Selected server log lines from one run of each scenario. See SURVIVAL_GUIDE.md for setup and limits.
+
+VERIFIED-WILD
+
+[01:59:07] [Server thread/INFO]: [STDOUT]: PLAN 100 time=100 hp=20.0 hunger=20 armor=0 steak=0 food=0 task=pursue stone=false sword=false shield=false plan=FOOD kills=0/6 zombies=0 skeletons=0
+[01:59:09] [Server thread/INFO]: [STDOUT]: PLAN 1200 time=1200 hp=20.0 hunger=20 armor=0 steak=0 food=1 task=mine stone or ore stone=true sword=true shield=false plan=SHIELD kills=0/6 zombies=0 skeletons=0
+[01:59:10] [Server thread/INFO]: [STDOUT]: PLAN 3000 time=3000 hp=20.0 hunger=20 armor=0 steak=3 food=6 task=circle back to camp stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+Cleverman GuideTrial tick=4462 action=equip minecraft:iron_chestplate pos=(-6838971.516909501, 4.0, 1.1437516143644854E7) food=20 saturation=4.00 hp=20.0
+[01:59:12] [Server thread/INFO]: [STDOUT]: PLAN 6000 time=6000 hp=20.0 hunger=20 armor=6 steak=3 food=6 task=circle back to camp stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+Cleverman GuideTrial tick=7448 action=equip minecraft:iron_leggings pos=(-6838972.804521531, 4.0, 1.1437517054814095E7) food=20 saturation=3.00 hp=20.0
+Cleverman GuideTrial tick=8086 action=craft minecraft:iron_sword pos=(-6838971.042051004, 4.0, 1.1437513449909152E7) food=20 saturation=3.00 hp=20.0
+[01:59:14] [Server thread/INFO]: [STDOUT]: PLAN 10000 time=10000 hp=20.0 hunger=20 armor=11 steak=3 food=6 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+[01:59:15] [Server thread/INFO]: [STDOUT]: PLAN 12950 time=12950 hp=20.0 hunger=20 armor=11 steak=3 food=6 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+[01:59:15] [Server thread/INFO]: [STDOUT]: WILD monsters=0 difficulty=NORMAL pos=(-7.883838691748679, 0.0, 2.2449789345264435)
+[01:59:16] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=1/6 zombies=1 skeletons=0
+[01:59:17] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=2/6 zombies=1 skeletons=1
+[01:59:17] [Server thread/INFO]: [STDOUT]: WILD monsters=18 difficulty=NORMAL pos=(-60.35918269213289, 0.0, 68.41125660203397)
+[01:59:19] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=3/6 zombies=2 skeletons=1
+[01:59:19] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=4/6 zombies=2 skeletons=2
+[01:59:19] [Server thread/INFO]: [STDOUT]: WILD monsters=14 difficulty=NORMAL pos=(-99.22030819486827, 0.0, 133.2005245666951)
+[01:59:19] [Server thread/INFO]: [STDOUT]: PLAN 15000 time=15000 hp=20.0 hunger=20 armor=11 steak=2 food=5 task=night patrol stone=true sword=true shield=true plan=PATROL kills=4/6 zombies=2 skeletons=2
+[01:59:20] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=5/6 zombies=2 skeletons=3
+[01:59:20] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=6/6 zombies=2 skeletons=4
+[01:59:20] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=COMPLETE kills=7/6 zombies=2 skeletons=5
+[01:59:21] [Server thread/INFO]: [STDOUT]: WILD monsters=21 difficulty=NORMAL pos=(-78.14377500489354, 0.0, 93.5662924554199)
+[01:59:23] [Server thread/INFO]: [STDOUT]: WILD monsters=22 difficulty=NORMAL pos=(-79.80568679329008, 0.0, 130.3082576300949)
+[01:59:25] [Server thread/INFO]: [STDOUT]: PLAN 18000 time=18000 hp=20.0 hunger=20 armor=11 steak=1 food=4 task=circle back to camp stone=true sword=true shield=true plan=COMPLETE kills=7/6 zombies=2 skeletons=5
+[01:59:25] [Server thread/INFO]: [STDOUT]: WILD monsters=15 difficulty=NORMAL pos=(-68.71382502373308, 0.0, 99.66944828629494)
+[01:59:25] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=COMPLETE kills=8/6 zombies=3 skeletons=5
+[01:59:26] [Server thread/INFO]: [STDOUT]: WILD monsters=20 difficulty=NORMAL pos=(-84.49366090074182, 0.0, 127.56504653580487)
+[01:59:28] [Server thread/INFO]: [STDOUT]: WILD monsters=12 difficulty=NORMAL pos=(-72.49433489143848, 0.0, 83.51438197121024)
+[01:59:29] [Server thread/INFO]: [STDOUT]: WILD monsters=17 difficulty=NORMAL pos=(-40.62020359747112, 0.0, 119.01587609946728)
+[01:59:29] [Server thread/INFO]: [STDOUT]: PLAN 21000 time=21000 hp=20.0 hunger=20 armor=11 steak=1 food=4 task=survey new ground stone=true sword=true shield=true plan=COMPLETE kills=8/6 zombies=3 skeletons=5
+[01:59:30] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=COMPLETE kills=9/6 zombies=3 skeletons=6
+[01:59:31] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=COMPLETE kills=10/6 zombies=4 skeletons=6
+[01:59:31] [Server thread/INFO]: [STDOUT]: WILD monsters=17 difficulty=NORMAL pos=(-20.96221967600286, 0.0, 131.69946667179465)
+[01:59:32] [Server thread/INFO]: [STDOUT]: PLAN 23000 time=23000 hp=19.106667 hunger=20 armor=11 steak=0 food=3 task=block arrows stone=true sword=true shield=true plan=COMPLETE kills=10/6 zombies=4 skeletons=6
+[01:59:32] [Server thread/INFO]: [STDOUT]: WILD monsters=12 difficulty=NORMAL pos=(51.41959830094129, 0.0, 113.98405982553959)
+[01:59:34] [Server thread/INFO]: [STDOUT]: PLAN 24050 time=24050 hp=19.246664 hunger=20 armor=11 steak=0 food=2 task=return to furnace stone=true sword=true shield=true plan=SUPPLIES kills=0/6 zombies=0 skeletons=0
+[01:59:34] [Server thread/INFO]: [STDOUT]: CHECK dawn after six kills of both types true pos=(87.28346609324217, 0.0, 121.17700655944645) hp=19.246664 task=return to furnace
+[01:59:34] [Server thread/INFO]: All 1 required tests passed :)
+
+VERIFIED-PATROL
+
+[01:59:08] [Server thread/INFO]: [STDOUT]: PLAN 100 time=100 hp=20.0 hunger=20 armor=0 steak=0 food=0 task=hunt stone=false sword=false shield=false plan=FOOD kills=0/6 zombies=0 skeletons=0
+[01:59:10] [Server thread/INFO]: [STDOUT]: PLAN 1200 time=1200 hp=20.0 hunger=20 armor=0 steak=0 food=2 task=mine stone or ore stone=true sword=true shield=false plan=SHIELD kills=0/6 zombies=0 skeletons=0
+[01:59:12] [Server thread/INFO]: [STDOUT]: PLAN 3000 time=3000 hp=20.0 hunger=20 armor=0 steak=2 food=5 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+[01:59:15] [Server thread/INFO]: [STDOUT]: PLAN 6000 time=6000 hp=20.0 hunger=20 armor=0 steak=2 food=5 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+Cleverman GuideTrial tick=8550 action=craft minecraft:iron_sword pos=(1.073105550388575E7, 20.0, 4526875.5163583765) food=20 saturation=3.00 hp=20.0
+[01:59:17] [Server thread/INFO]: [STDOUT]: PLAN 10000 time=10000 hp=20.0 hunger=20 armor=0 steak=2 food=5 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+[01:59:19] [Server thread/INFO]: [STDOUT]: PLAN 12950 time=12950 hp=20.0 hunger=20 armor=0 steak=2 food=5 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+[01:59:19] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=1/6 zombies=0 skeletons=1
+[01:59:20] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=2/6 zombies=1 skeletons=1
+[01:59:20] [Server thread/INFO]: [STDOUT]: PLAN 15000 time=15000 hp=20.0 hunger=18 armor=0 steak=2 food=5 task=night patrol stone=true sword=true shield=true plan=PATROL kills=2/6 zombies=1 skeletons=1
+[01:59:21] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=3/6 zombies=2 skeletons=1
+[01:59:22] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=4/6 zombies=2 skeletons=2
+[01:59:23] [Server thread/INFO]: [STDOUT]: PLAN 18000 time=18000 hp=20.0 hunger=20 armor=0 steak=1 food=4 task=retreat stone=true sword=true shield=true plan=PATROL kills=4/6 zombies=2 skeletons=2
+[01:59:23] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=5/6 zombies=3 skeletons=2
+[01:59:23] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=6/6 zombies=3 skeletons=3
+[01:59:24] [Server thread/INFO]: [STDOUT]: PLAN 21000 time=21000 hp=20.0 hunger=20 armor=0 steak=1 food=4 task=survey new ground stone=true sword=true shield=true plan=COMPLETE kills=6/6 zombies=3 skeletons=3
+[01:59:25] [Server thread/INFO]: [STDOUT]: PLAN 23000 time=23000 hp=20.0 hunger=20 armor=0 steak=1 food=4 task=survey new ground stone=true sword=true shield=true plan=COMPLETE kills=6/6 zombies=3 skeletons=3
+[01:59:26] [Server thread/INFO]: [STDOUT]: PLAN 24050 time=24050 hp=20.0 hunger=20 armor=0 steak=1 food=4 task=survey new ground stone=true sword=true shield=true plan=READY kills=0/6 zombies=0 skeletons=0
+[01:59:26] [Server thread/INFO]: [STDOUT]: CHECK dawn after six kills of both types true pos=(8.67076057009399, 0.0, -8.925151529721916) hp=20.0 task=survey new ground
+[01:59:26] [Server thread/INFO]: All 1 required tests passed :)
+
+THREATS
+
+[01:59:15] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.pillager hp=20.0 mob=0.0 shield=5 task=close for melee
+[01:59:15] [Server thread/INFO]: [STDOUT]: Night hunt GuideTrial plan=PATROL kills=1/6 zombies=1 skeletons=0
+[01:59:15] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.zombie hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:16] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.skeleton hp=20.0 mob=0.0 shield=4 task=night patrol
+[01:59:16] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.spider hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:17] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.husk hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:17] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.stray hp=20.0 mob=0.0 shield=6 task=night patrol
+[01:59:17] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.drowned hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:18] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.vindicator hp=20.0 mob=0.0 shield=0 task=close for melee
+[01:59:18] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.cave_spider hp=19.933329 mob=0.0 shield=0 task=night patrol
+[01:59:18] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.slime hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:19] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.witch hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:19] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.bogged hp=20.0 mob=0.0 shield=5 task=night patrol
+[01:59:19] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.parched hp=20.0 mob=0.0 shield=5 task=night patrol
+[01:59:20] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.zombie_villager hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:20] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.silverfish hp=20.0 mob=0.0 shield=0 task=night patrol
+[01:59:21] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.phantom hp=20.0 mob=5.0 shield=0 task=night patrol
+[01:59:21] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.enderman hp=20.0 mob=40.0 shield=0 task=space axe attacks
+[01:59:21] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.evoker hp=18.83333 mob=19.0 shield=0 task=retreat
+[01:59:22] [Server thread/INFO]: [STDOUT]: THREAT entity.minecraft.creeper hp=20.0 mob=20.0 shield=0 task=retreat
+[01:59:22] [Server thread/INFO]: All 1 required tests passed :)
