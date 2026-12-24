@@ -1,6 +1,7 @@
 # Cleverman 0.8
 
 updated on Dec.24th, 2026  
+Branch haoqian active  
 
 ---  
 
