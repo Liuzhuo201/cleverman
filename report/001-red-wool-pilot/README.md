@@ -4,7 +4,7 @@ Both Scout and the revised DeepSeek Flash policy broke the wool on both worlds. 
 
 ## Experiment
 
-We replayed two policies from a live DeepSeek Flash trial after fixing world resets. We compared them with the [Scout baseline](../policies/baselines/scout.js) in Minecraft 26.3 on Peaceful. The task allowed 600 ticks to break the designated red wool block. Snapshot and initial frame hashes matched across policies within each world.
+Could a revised DeepSeek Flash policy complete the [red wool task](../../tasks/find_red_wool/README.md) on both worlds? We replayed two policies from a live DeepSeek Flash trial after fixing world resets. We compared them with the [Scout baseline](../../policies/baselines/scout.js) in Minecraft 26.3 on Peaceful. The task allowed 600 ticks to break the designated red wool block. Snapshot and initial frame hashes matched across policies within each world.
 
 ## Results
 
@@ -24,6 +24,10 @@ The two Flash submissions differed substantially. Their normalized action edit d
 
 ## Limits and next experiment
 
-The [pilot setup](../docs/pilot.md#reproducibility-and-comparison) selects sites where turning in place can reveal the target. These two public worlds give little evidence about searching behind obstacles or how reliably the model revises a policy. A follow-up should repeat independent trials on matched worlds with visible and occluded targets, recording first sighting, first successful hit and block break separately.
+The [pilot setup](../../docs/pilot.md#reproducibility-and-comparison) selects sites where turning in place can reveal the target. These two public worlds give little evidence about searching behind obstacles or how reliably the model revises a policy. A follow-up should repeat independent trials on matched worlds with visible and occluded targets, recording first sighting, first successful hit and block break separately.
 
-The [experiment record](../experiments/pilot-results.json) contains the scores, event ticks, hashes and trajectory metrics used here.
+## Reproduction
+
+Follow the [setup guide](../../docs/pilot.md#run), then run `python -m harness run --dev 42 --holdout 7` for Scout. Compare snapshot and initial frame hashes with the [recorded results](results.json) before comparing tick counts.
+
+To replay a saved Flash policy, add `--policy path/to/policy.js` to the Scout command. The published results include policy hashes. Exact replay requires the matching local policy files and world snapshots. A fresh `--deepseek` trial generates new policies and incurs API charges.

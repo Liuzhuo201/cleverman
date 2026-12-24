@@ -20,7 +20,11 @@ python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
 
 Open the exported HTML to inspect the trajectory offline. Each invocation creates a [timestamped run folder](docs/pilot.md#run-directories). For a paid model trial, set DEEPSEEK_API_KEY in a local .env and run `python -m harness run --deepseek`. Only development feedback is sent. The default seeds are public test cases. The current model adapter uses synchronous code generation and automatic revision, with one world per split.
 
-The [red wool pilot report](report/001-red-wool-pilot.md) compares the scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
+The [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
+
+## Research reports
+
+Browse the [report index](report/README.md). Each published experiment has one numbered folder under `report/` containing the analysis in `README.md`, structured results in `results.json` and optional charts in `figures/`. Raw traces, server logs, generated policies and replays stay in the local, Git-ignored `runs/` directory.
 
 ## First task · Find the Red Wool
 
@@ -48,7 +52,6 @@ For example, a player might keep jumping into an overhang. A useful report shows
 | [Playback](docs/playback.md) | How can the model reconstruct a failure at full resolution? |
 | [Metrics](docs/metrics.md) | Did the policy change, and did the change help? |
 | [Baselines](policies/baselines/README.md) | How do scripted, mapping and learned policies compare? |
-| [Experiments](experiments/README.md) | Which factors vary, and what must be recorded? |
-| [Reports](report/) | What did the experiments show? This folder contains only written analyses and experiment reports. |
+| [Reports](report/README.md) | What did each experiment test, and what did the results show? |
 
 The initial research questions are how feedback detail affects debugging, how much improvement comes from the coding harness, and whether behavioral change predicts performance on unfamiliar worlds. The first version should establish a reproducible loop for one task before adding more environments.

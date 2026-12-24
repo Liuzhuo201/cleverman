@@ -1,4 +1,14 @@
-# Experiment records
+# Experiment reports
+
+| ID | Experiment | Main finding | Data |
+| --- | --- | --- | --- |
+| 001 | [Finding red wool with Scout and DeepSeek Flash](001-red-wool-pilot/README.md) | Both Scout and the revised Flash policy succeeded on both worlds. Scout finished sooner on each. | [Results](001-red-wool-pilot/results.json) |
+
+## Publishing an experiment
+
+Use one `NNN-short-title/` folder per experiment, even when it spans multiple trials. Add a row above. Put the research question, hypothesis, setup, baselines, results, behavioral analysis, limitations, follow-up questions and reproduction steps in `README.md`. Link to the accompanying `results.json` and any charts in `figures/`.
+
+## Designing comparisons
 
 Start with one model, one adapter and [Find the Red Wool](../tasks/find_red_wool/README.md). Repeat with matched world panels and several independent model trials. Change one factor at a time, including model, coding agent, tool permissions, token budget, playback detail or access to revision metrics.
 
