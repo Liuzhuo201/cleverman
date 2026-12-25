@@ -4,9 +4,18 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
-from .episode import LIMIT, frames, inspect, play
+import subprocess
+from .registry import ROOT, load_task
+from .episode import frames, inspect, play
 
-MAX = 5
+
+def revision():
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, stderr=subprocess.DEVNULL, text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def save(path, obj):
@@ -58,7 +67,8 @@ def distance(left, right):
     }
 
 
-def feedback(folder, entry):
+def feedback(folder, entry, task=None):
+    task = task or load_task()
     entry = {k: v for k, v in entry.items() if k not in ("snapshot", "initial_frame")}
     data = {
         "previous_code": (folder / "policy.js").read_text(encoding="utf8"),
@@ -74,7 +84,9 @@ def feedback(folder, entry):
     frame["cube_yzx_runs"] = [[k, len(list(g))] for k, g in itertools.groupby(flat)]
     data["debug"] = frame
     data["format"] = (
-        "Debug cube includes occluded cells. 17^3 palette indices, x fastest then z then y from origin, runs [index,count]. Timeline samples [tick,position,yaw,pitch,wall,wool,action]."
+        "Debug cube includes occluded cells. 17^3 palette indices, x fastest then z then y from origin, runs [index,count]. Timeline samples [tick,position,yaw,pitch,wall,"
+        + task.evaluator.SAMPLE_LABEL
+        + ",action]."
     )
     data["samples"] = []
     for f in frames(folder / "dev"):
@@ -91,17 +103,49 @@ def feedback(folder, entry):
                     o["yaw"],
                     o["pitch"],
                     o["wall"],
-                    o.get("wool"),
+                    task.evaluator.sample(o),
                     f.get("action"),
                 ]
             )
     return data
 
 
-def trial(root, dev, holdout, attempts, source=None, *, model=None):
+def trial(
+    root,
+    dev,
+    holdout,
+    attempts,
+    source=None,
+    *,
+    model=None,
+    task=None,
+    skills="none",
+    advice="disabled",
+):
+    task = task or load_task()
+    if skills not in ("none", "atomic") or advice not in ("disabled", "enabled"):
+        raise ValueError("Unknown assistance setting")
+    library = ROOT / "harness/skills"
+    helpers = (
+        (library / "atomic.js").read_text(encoding="utf8") if skills == "atomic" else ""
+    )
+    tips = (
+        (library / "ADVICE.md").read_text(encoding="utf8")
+        if advice == "enabled"
+        else ""
+    )
+    instructions = task.instructions
+    if helpers:
+        instructions += (
+            "\nAlready provided in the JS context. Do not redeclare:\n" + helpers
+        )
+    if tips:
+        instructions += "\nAdvice:\n" + tips
     root = Path(root)
-    if not 1 <= attempts <= MAX or dev == holdout:
-        raise ValueError("Choose 1..5 submissions and distinct seeds")
+    if not 1 <= attempts <= task.max_attempts or dev == holdout:
+        raise ValueError(
+            f"Choose 1..{task.max_attempts} submissions and distinct seeds"
+        )
     if (source is None) == (model is None):
         raise ValueError("Choose exactly one local policy or model")
     root.mkdir(parents=True, exist_ok=False)
@@ -112,18 +156,26 @@ def trial(root, dev, holdout, attempts, source=None, *, model=None):
             run_id=root.name,
             dev=dev,
             holdout=holdout,
-            ticks=LIMIT,
-            task="ridge-v1",
-            scoring="linear-100-v1",
+            **task.metadata(),
             game="26.3",
-            difficulty="peaceful",
+            harness_commit=revision(),
+            attempts=attempts if model else 1,
+            provider=model.provider if model else "local",
+            model=model.model if model else None,
+            skills=skills,
+            advice=advice,
+            skills_sha256=hashlib.sha256(helpers.encode()).hexdigest()
+            if helpers
+            else None,
+            advice_sha256=hashlib.sha256(tips.encode()).hexdigest() if tips else None,
         ),
     )
     prev = None
     for i in range(1, attempts + 1):
         if model is not None:
             code, meta = model.generate(
-                feedback(prev, report["attempts"][-1]) if prev else None
+                feedback(prev, report["attempts"][-1], task) if prev else None,
+                instructions=instructions,
             )
         else:
             code, meta = source.read_text(encoding="utf8"), {"model": "local"}
@@ -134,7 +186,7 @@ def trial(root, dev, holdout, attempts, source=None, *, model=None):
         entry = {"attempt": i, "sha256": hashlib.sha256(code.encode()).hexdigest()}
         report["attempts"].append(entry)
         save(root / "report.json", report)
-        entry.update(play(code, dev, folder / "dev"))
+        entry.update(play(code, dev, folder / "dev", task=task, helpers=helpers))
         if prev and all((d / "dev/trace.jsonl.gz").exists() for d in (prev, folder)):
             entry.update(distance(prev / "dev", folder / "dev"))
         save(root / "report.json", report)
@@ -149,7 +201,9 @@ def trial(root, dev, holdout, attempts, source=None, *, model=None):
     code = (root / str(selected["attempt"]) / "policy.js").read_bytes().decode()
     if hashlib.sha256(code.encode()).hexdigest() != selected["sha256"]:
         raise RuntimeError("Policy changed after submission")
-    report["holdout"] = play(code, holdout, root / "holdout")
+    report["holdout"] = play(
+        code, holdout, root / "holdout", task=task, helpers=helpers
+    )
     report.update(status="finished", score=report["holdout"]["score"])
     save(root / "report.json", report)
     print("Holdout", report["holdout"], flush=True)

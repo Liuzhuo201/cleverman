@@ -1,29 +1,42 @@
 """Opt in to a real Minecraft server with CLEVERMAN_INTEGRATION=1."""
 
 import os
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from .episode import frames, play, score
+from .episode import frames, play
+from .registry import load_task
 from .runtime import ROOT, prepare
 
 
 @unittest.skipUnless(os.getenv("CLEVERMAN_INTEGRATION") == "1", "requires Minecraft")
 class MinecraftSmokeTest(unittest.TestCase):
-    def test_scout_breaks_wool(self):
+    @classmethod
+    def setUpClass(cls):
         prepare()
+
+    def test_scout_breaks_wool(self):
         code = (ROOT / "policies/baselines/scout.js").read_text(encoding="utf8")
         with tempfile.TemporaryDirectory() as tmp:
             episode = Path(tmp) / "scout"
             try:
                 result = play(code, 7, episode)
                 self.assertGreater(result["score"], 0, result)
-                self.assertEqual(result["score"], score("success", result["ticks"]))
+                self.assertEqual(
+                    result["score"],
+                    load_task().evaluator.score(
+                        "success", result["ticks"], load_task().max_ticks
+                    ),
+                )
                 self.assertEqual(result["reason"], "success")
                 ticks = []
+                actions = []
                 for frame in frames(episode):
                     ticks.append(frame["obs"]["tick"])
+                    if "action" in frame:
+                        actions.append(frame["action"])
                     if ticks[-1] == 0:
                         start = frame["obs"]["position"]
                         self.assertNotIn("wool", frame["obs"])
@@ -34,6 +47,21 @@ class MinecraftSmokeTest(unittest.TestCase):
                 self.assertEqual(frame["score"], result["score"])
                 self.assertGreater(abs(target[0] + 0.5 - start[0]), 30)
                 self.assertGreater(target[1] - start[1], 12)
+                # The unmarked variant should admit exactly this sequence of moves.
+                # This is a geometry check, not an autonomous policy evaluation.
+                episode = Path(tmp) / "unmarked"
+                replay = (
+                    "const actions="
+                    + json.dumps(actions, separators=(",", ":"))
+                    + ";function act(o){return actions[o.tick]||{stop:true}}"
+                )
+                other = play(replay, 7, episode, task=load_task(scenario="unmarked"))
+                self.assertNotEqual(other["snapshot"], result["snapshot"])
+                self.assertEqual(other["score"], result["score"], other)
+                initial = next(frames(episode))
+                self.assertFalse(
+                    any("coarse_dirt" in p["state"] for p in initial["palette"])
+                )
             except Exception:
                 log = episode / "server.log"
                 if log.exists():
@@ -41,7 +69,6 @@ class MinecraftSmokeTest(unittest.TestCase):
                 raise
 
     def test_terrain_is_protected(self):
-        prepare()
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "attack"
             code = "function act(){return {pitch:90,attack:true}}"
@@ -56,7 +83,6 @@ class MinecraftSmokeTest(unittest.TestCase):
             self.assertEqual(trace[-1]["obs"]["position"], trace[0]["obs"]["position"])
 
     def test_fall(self):
-        prepare()
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "fall"
             code = """let start;

@@ -12,7 +12,9 @@ Use Python 3.13 and JDK 25. Run from the repository root with a fresh output dir
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m harness run
+python -m harness tasks
+python -m harness describe find_red_wool
+python -m harness run --task find_red_wool --scenario ridge
 # Copy the printed directory into $run
 $run = "runs/<run-id>"
 python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
@@ -24,13 +26,23 @@ For a model trial, copy [env.example](env.example) to `.env` in the repository r
 
 The original 12-block task used binary scoring. Its [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
 
+## Choosing a task
+
+A task defines the objective and scoring. A scenario defines the terrain and starting conditions. The default `python -m harness run` still runs Scout on the marked ridge. Use `--scenario unmarked` with a custom policy or a model to remove the dirt markings while preserving the climb. For example, with an OpenAI-compatible endpoint configured for DeepSeek, run one paid submission with optional assistance.
+
+```powershell
+python -m harness run --task find_red_wool --scenario unmarked --openai --model deepseek-flash --attempts 1 --skills atomic --advice enabled
+```
+
+See the [task authoring guide](tasks/README.md) to add another objective and the [pilot guide](docs/pilot.md#task-selection) for flags and defaults.
+
 ## Research reports
 
 Browse the [report index](report/README.md). Each published experiment has one numbered folder under `report/` containing the analysis in `README.md`, structured results in `results.json` and optional charts in `figures/`. Raw traces, server logs, generated policies and replays stay in the local, Git-ignored `runs/` directory.
 
 ## First task · Find the Red Wool
 
-Follow a winding forest trail to a hidden summit on **Peaceful** difficulty. Avoid drops and break the red wool without modifying the terrain. A break at tick `t < 1200` earns **100 × (1200 − t) / 1200** points. All other outcomes earn zero. The evaluator checks the player's actual block break. Seeing the wool, reaching it, or breaking a different block earns no credit.
+Climb a forest ridge to a hidden summit on **Peaceful** difficulty. Avoid drops and break the red wool without modifying the terrain. A break at tick `t < 1200` earns **100 × (1200 − t) / 1200** points. All other outcomes earn zero. The evaluator checks the player's actual block break. Seeing the wool, reaching it, or breaking a different block earns no credit.
 
 The [task definition](tasks/find_red_wool/README.md) describes seed selection, reproducible resets, scoring and termination. Development worlds supply detailed feedback. Separate hidden worlds measure whether the policy generalizes.
 

@@ -11,3 +11,8 @@
 
 - Let the harness create a fresh `runs/YYYYMMDDTHHMMSSZ-xxxxxxxx-label/` directory per trial. Follow the [run layout](docs/pilot.md#run-directories) and save replays beside their source traces.
 - Keep raw run artifacts, world snapshots, logs, build output and `.env` files out of Git. Publish only the data needed to support the report.
+
+## Benchmark modules
+
+- Follow the [task authoring guide](tasks/README.md). Keep objectives, public instructions, evaluator logic and Java scene construction inside the task module.
+- Preserve the default local run when adding tasks. Test task selection and scenario isolation before changing CI. Keep public model prompts separate from private snapshots and holdout data.

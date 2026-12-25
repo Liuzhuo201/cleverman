@@ -9,7 +9,10 @@ ctx.set_memory_limit(16 << 20)
 ctx.set_max_stack_size(256 << 10)
 ctx.set_time_limit(0.1)
 try:
-    ctx.eval(json.loads(sys.stdin.readline()))
+    helpers, code = json.loads(sys.stdin.readline())
+    if helpers:
+        ctx.eval(helpers)
+    ctx.eval(code)
     decide = ctx.eval("(o) => JSON.stringify(act(o))")
     if ctx.eval("typeof act") != "function":
         raise ValueError("Expected function act(o)")

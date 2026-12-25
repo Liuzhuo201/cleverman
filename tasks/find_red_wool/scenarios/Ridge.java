@@ -16,7 +16,10 @@ final class Ridge {
     final int east, south, bend;
     final List<BlockPos> route = new ArrayList<>();
 
-    Ridge(ServerLevel level) {
+    final boolean marked;
+
+    Ridge(ServerLevel level, boolean marked) {
+        this.marked = marked;
         this.level = level;
         long seed = level.getSeed();
         east = (seed & 1) == 0 ? 1 : -1;
@@ -91,7 +94,7 @@ final class Ridge {
     void pave(BlockPos feet, boolean center) {
         for (int y=START.getY()-13;y<=START.getY()+32;y++) {
             var block=y>=feet.getY() ? Blocks.AIR : y==feet.getY()-1 ?
-                    (center ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK) : Blocks.STONE;
+                    (center && marked ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK) : Blocks.STONE;
             level.setBlock(new BlockPos(feet.getX(),y,feet.getZ()),block.defaultBlockState(),18);
         }
     }
@@ -102,7 +105,7 @@ final class Ridge {
         for (var p:route) {
             if (outside(p) || Math.abs(p.getY()-prev.getY())>1 ||
                 Math.abs(p.getX()-prev.getX())+Math.abs(p.getZ()-prev.getZ())>1 ||
-                !level.getBlockState(p.below()).is(Blocks.COARSE_DIRT))
+                !level.getBlockState(p.below()).is(marked ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK))
                 throw new IllegalStateException("Invalid trail at "+p);
             for (int i=0;i<4;i++) if (!level.isEmptyBlock(p.above(i)))
                 throw new IllegalStateException("Obstructed trail at "+p);

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from .registry import load_task
 from .runtime import launch, ROOT, snapshot
 
 
@@ -59,7 +60,7 @@ def exchange(proc, data):
 
 
 @contextlib.contextmanager
-def worker(code, cwd):
+def worker(code, cwd, helpers=""):
     env = {
         k: v
         for k, v in os.environ.items()
@@ -82,7 +83,7 @@ def worker(code, cwd):
     try:
         if len(code.encode()) > 65536:
             raise PolicyError("source exceeds 64 KiB")
-        exchange(p, code)
+        exchange(p, [helpers, code])
         yield p
     finally:
         p.kill()
@@ -91,23 +92,19 @@ def worker(code, cwd):
         p.stdout.close()
 
 
-LIMIT = 1200
-
-
-def score(reason, tick, limit=LIMIT):
-    if reason != "success" or tick >= limit:
-        return 0
-    return round(100 * (limit - tick) / limit, 4)
-
-
-def play(code, seed, dest, limit=LIMIT):
+def play(code, seed, dest, limit=None, *, task=None, helpers=""):
+    task = task or load_task()
+    if limit is None:
+        limit = task.max_ticks
+    if not 1 <= limit <= task.max_ticks:
+        raise ValueError("Invalid episode limit")
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=False)
     result = {"score": 0, "ticks": 0, "reason": "policy_error", "events": []}
     try:
         with (
             tempfile.TemporaryDirectory() as tmp,
-            worker(code, tmp) as p,
+            worker(code, tmp, helpers) as p,
             socket.socket() as listener,
             (dest / "server.log").open("wb") as log,
             gzip.open(dest / "trace.jsonl.gz", "wt", encoding="utf8") as trace,
@@ -117,7 +114,7 @@ def play(code, seed, dest, limit=LIMIT):
             listener.settimeout(1)
             token = secrets.token_hex(24)
             server = launch(
-                Path(tmp), seed, listener.getsockname()[1], token, limit, log
+                Path(tmp), seed, listener.getsockname()[1], token, limit, log, task
             )
             deadline = time.monotonic() + 180
             try:
@@ -136,7 +133,7 @@ def play(code, seed, dest, limit=LIMIT):
                     if stream.readline(100).strip() != token.encode():
                         raise RuntimeError("invalid server handshake")
                     stall = 0
-                    seen = False
+                    seen = set()
                     while True:
                         raw = stream.readline(4 << 20)
                         if not raw or time.monotonic() > deadline:
@@ -149,14 +146,15 @@ def play(code, seed, dest, limit=LIMIT):
                         result["ticks"] = t
                         if t == 0:
                             result["snapshot"] = hashlib.sha256(
-                                snapshot(seed).read_bytes()
+                                snapshot(seed, task).read_bytes()
                             ).hexdigest()
                             result["initial_frame"] = hashlib.sha256(
                                 json.dumps(frame, sort_keys=True).encode()
                             ).hexdigest()
-                        if "wool" in obs and not seen:
-                            seen = True
-                            result["events"].append([t, "first sighting"])
+                        for event in task.evaluator.milestones(obs):
+                            if event not in seen:
+                                seen.add(event)
+                                result["events"].append([t, event])
                         if "end" not in frame:
                             try:
                                 start = time.perf_counter()
@@ -186,7 +184,7 @@ def play(code, seed, dest, limit=LIMIT):
                         if "end" in frame:
                             result.update(
                                 reason=frame["end"],
-                                score=score(frame["end"], t, limit),
+                                score=task.evaluator.score(frame["end"], t, limit),
                             )
                             frame["score"] = result["score"]
                         trace.write(json.dumps(frame, separators=(",", ":")) + "\n")
