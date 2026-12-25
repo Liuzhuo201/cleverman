@@ -4,7 +4,6 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
-from . import deepseek
 from .episode import frames, inspect, play
 
 MAX = 5
@@ -99,10 +98,12 @@ def feedback(folder, entry):
     return data
 
 
-def trial(root, dev, holdout, attempts, source=None):
+def trial(root, dev, holdout, attempts, source=None, *, model=None):
     root = Path(root)
     if not 1 <= attempts <= MAX or dev == holdout:
         raise ValueError("Choose 1..5 submissions and distinct seeds")
+    if (source is None) == (model is None):
+        raise ValueError("Choose exactly one local policy or model")
     root.mkdir(parents=True, exist_ok=False)
     report = {"attempts": [], "status": "running"}
     save(
@@ -118,8 +119,8 @@ def trial(root, dev, holdout, attempts, source=None):
     )
     prev = None
     for i in range(1, attempts + 1):
-        if source is None:
-            code, meta = deepseek.generate(
+        if model is not None:
+            code, meta = model.generate(
                 feedback(prev, report["attempts"][-1]) if prev else None
             )
         else:
