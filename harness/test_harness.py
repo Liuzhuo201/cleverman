@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from harness.episode import (
     inspect,
@@ -46,12 +46,10 @@ class PilotTests(unittest.TestCase):
         with (
             patch("harness.trial.play", side_effect=evaluate) as play,
             patch("harness.trial.feedback", return_value={}),
-            patch(
-                "harness.trial.deepseek.generate",
-                side_effect=[(c, {}) for c in ("slow", "fast", "last")],
-            ),
         ):
-            report = trial(self.root / "speed", 42, 7, 3)
+            model = Mock()
+            model.generate.side_effect = [(c, {}) for c in ("slow", "fast", "last")]
+            report = trial(self.root / "speed", 42, 7, 3, model=model)
             self.assertEqual(report["selected"], 2)
             self.assertEqual(report["development_last"], 60)
             self.assertEqual(play.call_args.args[:2], ("fast", 7))
@@ -135,20 +133,21 @@ class PilotTests(unittest.TestCase):
             folder.mkdir()
             return dict(score=int(seed == 7), error="example")
 
-        with (
-            patch("harness.trial.play", side_effect=evaluate) as play,
-            patch(
-                "harness.trial.deepseek.generate", return_value=("policy", {})
-            ) as generate,
-        ):
-            report = trial(self.root / "run", 42, 7, 5)
-            self.assertEqual(generate.call_count, 5)
+        model = Mock()
+        model.generate.return_value = ("policy", {})
+        with patch("harness.trial.play", side_effect=evaluate) as play:
+            report = trial(self.root / "run", 42, 7, 5, model=model)
+            self.assertEqual(model.generate.call_count, 5)
+            self.assertIsNone(model.generate.call_args_list[0].args[0])
+            self.assertEqual(
+                model.generate.call_args.args[0]["previous_code"], "policy"
+            )
             self.assertEqual([c.args[1] for c in play.call_args_list], [42] * 5 + [7])
             self.assertEqual(report["score"], 1)
         with self.assertRaises(ValueError):
-            trial(self.root / "bad", 42, 7, 6)
+            trial(self.root / "bad", 42, 7, 6, model=model)
         with self.assertRaises(ValueError):
-            trial(self.root / "leak", 42, 42, 2)
+            trial(self.root / "leak", 42, 42, 2, model=model)
 
 
 if __name__ == "__main__":

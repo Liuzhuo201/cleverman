@@ -18,4 +18,4 @@ The controller owns the submission ledger, budget enforcement, world resets, eva
 | [Pi coding agent](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md) | Evaluate RPC or SDK control for scripted trials and tool logging. |
 | [Voyager](https://arxiv.org/abs/2305.16291) | Study how Minecraft programs can be revised from execution feedback and reusable skills. |
 
-Start with a minimal adapter supporting read, edit, local test, submit, inspect, restore and finish. Compare richer toolsets later, holding the task panel and budgets fixed. Claude Code, Pi, OpenHands and DSH are candidates. The pilot calls DeepSeek Flash directly. Confirm the intended DSH implementation before designing its adapter.
+Start with a minimal adapter supporting read, edit, local test, submit, inspect, restore and finish. Compare richer toolsets later, holding the task panel and budgets fixed. Claude Code, Pi, OpenHands and DSH are candidates. The pilot supports [OpenAI Chat Completions and Anthropic Messages](../docs/pilot.md#model-apis). Confirm the intended DSH implementation before designing its adapter.
