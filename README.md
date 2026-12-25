@@ -4,7 +4,7 @@
 
 Cleverman is a research benchmark for iterative policy development. The model receives a task, an observation and action interface, and a coding workspace. It writes a program that controls a Survival player. During each episode the program makes decisions autonomously. The model returns between submissions to inspect evidence and revise the code.
 
-**Local pilot available.** Run the JavaScript scout or let DeepSeek Flash write and revise a policy. The [pilot guide](docs/pilot.md) describes setup, controls, replay, isolation and current limits. The design documents describe the broader research plan. The [archived Minecraft mod](archive/version_261225/README.md) remains a separate historical project.
+**Local pilot available.** Run the JavaScript scout or let a model write and revise a policy through an OpenAI or Anthropic compatible API. The [pilot guide](docs/pilot.md) describes setup, controls, replay, isolation and current limits. The design documents describe the broader research plan. The [archived Minecraft mod](archive/version_261225/README.md) remains a separate historical project.
 
 ## Quick start
 
@@ -18,7 +18,9 @@ $run = "runs/<run-id>"
 python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
 ```
 
-Open the exported HTML to inspect the trajectory offline. Each invocation creates a [timestamped run folder](docs/pilot.md#run-directories). For a paid model trial, set DEEPSEEK_API_KEY in a local .env and run `python -m harness run --deepseek`. Only development feedback is sent. The default seeds are public test cases. The current model adapter uses synchronous code generation and automatic revision, with one world per split.
+Open the exported HTML to inspect the trajectory offline. Each invocation creates a [timestamped run folder](docs/pilot.md#run-directories). The default Scout policy needs no credentials.
+
+For a model trial, copy [env.example](env.example) to `.env` in the repository root and [configure one or both APIs](docs/pilot.md#model-apis). Run `python -m harness run --openai` or `python -m harness run --anthropic`. The selected endpoint receives the task and development feedback. Requests may incur charges. The default seeds are public test cases.
 
 The [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
 

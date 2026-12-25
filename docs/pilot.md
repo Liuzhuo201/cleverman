@@ -11,7 +11,6 @@ python -m pip install -r requirements.txt
 python -m harness setup
 python -m unittest harness.test_harness
 python -m harness run
-python -m harness run --deepseek --attempts 5
 # Substitute the directory printed by the chosen run
 $run = "runs/<run-id>"
 python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
@@ -26,17 +25,24 @@ Run `python -m unittest discover -v` for local tests. Set `$env:CLEVERMAN_INTEGR
 
 ## Run directories
 
-Keep one trial per `runs/YYYYMMDDTHHMMSSZ-xxxxxxxx-label/` directory. The timestamp uses UTC and the eight random hexadecimal digits distinguish simultaneous starts. The label defaults to the policy filename stem or `deepseek-flash`. The CLI prints the path and records the directory name as `run_id` in `manifest.json`. Keep the report and manifest at the root, submissions in numbered folders, development artifacts under `N/dev/`, and the final evaluation under `holdout/`. Save replays alongside their source trace.
+Keep one trial per `runs/YYYYMMDDTHHMMSSZ-xxxxxxxx-label/` directory. The timestamp uses UTC and the eight random hexadecimal digits distinguish simultaneous starts. The label defaults to the policy filename stem, `openai` or `anthropic`. The CLI prints the path and records the directory name as `run_id` in `manifest.json`. Keep the report and manifest at the root, submissions in numbered folders, development artifacts under `N/dev/`, and the final evaluation under `holdout/`. Save replays alongside their source trace.
 
 The default local policy is [scout.js](../policies/baselines/scout.js). Run your own with `python -m harness run --policy my.js`. The older syntax `python -m harness run runs/custom` now uses `custom` as a label and creates a fresh directory each time. An explicit output outside `runs/` still selects that exact directory. To compare two attempts use `python -m harness compare "$run/1/dev" "$run/2/dev"`.
 
-## DeepSeek
+## Model APIs
 
-Set DEEPSEEK_API_KEY in the environment or in an ignored .env in the repository root. A local ANTHROPIC_AUTH_TOKEN is also accepted when ANTHROPIC_BASE_URL points to https://api.deepseek.com/anthropic. The adapter uses the [DeepSeek chat completions API](https://api-docs.deepseek.com/api/create-chat-completion/) and model deepseek-flash. Never commit credentials. Only --deepseek makes billable model requests.
+Copy [env.example](../env.example) to `.env` in the repository root. Non-empty shell variables take precedence over the same names in `.env`. Configure either or both APIs and choose one per trial. `--openai`, `--anthropic` and `--policy` are mutually exclusive. Only the two model flags make potentially billable requests.
+
+| Command | Required settings | Optional model override |
+| --- | --- | --- |
+| `python -m harness run --openai` | `OPENAI_BASE_URL` and `OPENAI_API_KEY` (Bearer) | `OPENAI_MODEL` (default `gpt-4.1-mini`) |
+| `python -m harness run --anthropic` | `ANTHROPIC_BASE_URL` and exactly one of `ANTHROPIC_AUTH_TOKEN` (Bearer) or `ANTHROPIC_API_KEY` (`x-api-key`) | `ANTHROPIC_MODEL` (default `claude-sonnet-4-6`) |
+
+For compatible providers, set the base URL and model ID to values supported by your endpoint. OpenAI Chat Completions appends `/chat/completions` to the base URL, which typically includes `/v1`. Choose a model that supports JSON mode. Anthropic Messages appends `/v1/messages`, accepting a base URL with or without the trailing `/v1`. Use trusted endpoints and keep `.env` private.
 
 The first request supplies the task and JS contract. Subsequent requests include the previous source, development result, events, sampled trajectory, and a complete local cube at the first sustained wall contact or the final tick. The model sees a compact selection automatically. Full tick traces are available locally to the operator. No holdout feedback is sent. The model returns a complete replacement policy each time. This adapter has no shell, interactive editor or arbitrary tool access.
 
-A model trial accepts 1–5 submissions, ends on first development success, otherwise selects the last attempt, and evaluates the selected artifact once on the holdout. A local policy runs once per world. No cross-run attempt enforcement or automated rollback yet. Restore an old policy file manually for a new trial. Each folder contains policy.js, model.json and dev/. The trial report records scores, reasons, ticks, events and source hashes. Model metadata includes API usage. Raw traces, local logs and manifests are private operator artifacts. Keep runs/ and build/ out of Git.
+A model trial accepts 1–5 submissions (`--attempts`, default 5), ends on first development success, otherwise selects the last attempt, and evaluates the selected artifact once on the holdout. A local policy runs once per world. No cross-run attempt enforcement or automated rollback yet. Restore an old policy file manually for a new trial. Each folder contains policy.js, model.json and dev/. The trial report records scores, reasons, ticks, events and source hashes. Model metadata includes the selected API, model and any reported usage. Raw traces, local logs and manifests are private operator artifacts. Keep runs/ and build/ out of Git.
 
 ## Interface
 

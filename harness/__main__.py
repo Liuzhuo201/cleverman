@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import secrets
 from .episode import inspect
+from .model import PolicyModel
 from .runtime import prepare, ROOT
 from .trial import trial, distance
 
@@ -35,13 +36,19 @@ def main():
     )
     choice = run.add_mutually_exclusive_group()
     choice.add_argument(
-        "--policy", type=Path, default=ROOT / "policies/baselines/scout.js"
+        "--policy", type=Path, help="local policy file (default: Scout)"
     )
-    choice.add_argument(
-        "--deepseek",
-        action="store_true",
-        help="send public instructions and development feedback to DeepSeek Flash",
-    )
+    for provider, api in (
+        ("openai", "OpenAI Chat Completions"),
+        ("anthropic", "Anthropic Messages"),
+    ):
+        choice.add_argument(
+            f"--{provider}",
+            dest="provider",
+            action="store_const",
+            const=provider,
+            help=f"send public instructions and development feedback via {api}",
+        )
     run.add_argument("--attempts", type=int, choices=range(1, 6), default=5)
     run.add_argument("--dev", type=int, default=42)
     run.add_argument("--holdout", type=int, default=7)
@@ -64,20 +71,21 @@ def main():
         export(args.episode, args.output)
     elif args.command == "compare":
         print(json.dumps(distance(args.left, args.right)))
-    else:
+    elif args.command == "setup":
         prepare()
-        if args.command == "run":
-            root = run_path(
-                args.output, "deepseek-flash" if args.deepseek else args.policy.stem
-            )
-            print(f"Run directory: {root}", flush=True)
-            trial(
-                root,
-                args.dev,
-                args.holdout,
-                args.attempts,
-                None if args.deepseek else args.policy,
-            )
+    elif args.command == "run":
+        model = None
+        if args.provider:
+            try:
+                model = PolicyModel.from_env(args.provider)
+            except ValueError as exc:
+                run.error(str(exc))
+        else:
+            args.policy = args.policy or ROOT / "policies/baselines/scout.js"
+        prepare()
+        root = run_path(args.output, args.provider or args.policy.stem)
+        print(f"Run directory: {root}", flush=True)
+        trial(root, args.dev, args.holdout, args.attempts, args.policy, model=model)
 
 
 if __name__ == "__main__":
