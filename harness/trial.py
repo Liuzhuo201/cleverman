@@ -5,7 +5,7 @@ import itertools
 import json
 from pathlib import Path
 from . import deepseek
-from .episode import frames, inspect, play
+from .episode import LIMIT, frames, inspect, play
 
 MAX = 5
 
@@ -111,7 +111,9 @@ def trial(root, dev, holdout, attempts, source=None):
             run_id=root.name,
             dev=dev,
             holdout=holdout,
-            ticks=600,
+            ticks=LIMIT,
+            task="ridge-v1",
+            scoring="linear-100-v1",
             game="26.3",
             difficulty="peaceful",
         ),
@@ -137,7 +139,7 @@ def trial(root, dev, holdout, attempts, source=None):
         save(root / "report.json", report)
         print(json.dumps(entry), flush=True)
         prev = folder
-        if entry["score"] or source is not None:
+        if source is not None:
             break
     selected = max(report["attempts"], key=lambda e: (e["score"], e["attempt"]))
     report["selected"] = selected["attempt"]

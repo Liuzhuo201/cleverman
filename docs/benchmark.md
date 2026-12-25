@@ -13,11 +13,11 @@ A task is a distribution of worlds. A submission is one frozen policy evaluated 
 
 ## Episode boundary
 
-Record initial state at tick 0. For each tick validate inputs, advance the simulation, and record the transition. End at the first terminal event and latch exactly one reason. Reject invalid or over-budget decisions before applying them. For events in a completed tick use authoritative server order, then apply the tick deadline. A confirmed break on the final allowed tick counts.
+Record initial state at tick 0. For each tick validate inputs, advance the simulation, and record the transition. End at the first terminal event and latch exactly one reason. Reject invalid or over-budget decisions before applying them. The deadline is exclusive. At the cutoff, timeout takes precedence even if a break completes on that tick.
 
 | Event | Result |
 | --- | --- |
-| Task success | 1 |
+| Confirmed break before the deadline | 100 × (1 − elapsed ticks / tick limit), rounded to four decimals |
 | Death, target loss, leaving published bounds | 0 |
 | Tick limit, per-decision timeout, run time or memory limit | 0 |
 | Policy crash, invalid interface use, explicit stop or cancellation | 0 |
@@ -27,4 +27,4 @@ A suspected stall generates a playback bookmark. Avoid automatic failure for sta
 
 ## Reporting
 
-The headline score is mean binary success on the hidden panel for the selected policy. Report development success for every attempt, best and last development results, selection index, attempts used, cost, terminal reasons and time to success. Record early stopping separately. Compare attempts over identical worlds. Never choose a policy by looking at hidden performance. See [change metrics](metrics.md).
+The headline score is mean time-based score on the hidden panel for the selected policy. Report development success for every attempt, best and last development results, selection index, attempts used, cost, terminal reasons and time to success. Record early stopping separately. Compare attempts over identical worlds. Never choose a policy by looking at hidden performance. See [change metrics](metrics.md).

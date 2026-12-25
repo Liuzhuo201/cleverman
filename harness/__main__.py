@@ -42,7 +42,13 @@ def main():
         action="store_true",
         help="send public instructions and development feedback to DeepSeek Flash",
     )
-    run.add_argument("--attempts", type=int, choices=range(1, 6), default=5)
+    run.add_argument(
+        "--attempts",
+        type=int,
+        choices=range(1, 6),
+        default=5,
+        help="DeepSeek submissions, including speed revisions after success (default 5 billable calls)",
+    )
     run.add_argument("--dev", type=int, default=42)
     run.add_argument("--holdout", type=int, default=7)
     show = commands.add_parser("frame")

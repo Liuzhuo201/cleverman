@@ -18,9 +18,9 @@ $run = "runs/<run-id>"
 python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
 ```
 
-Open the exported HTML to inspect the trajectory offline. Each invocation creates a [timestamped run folder](docs/pilot.md#run-directories). For a paid model trial, set DEEPSEEK_API_KEY in a local .env and run `python -m harness run --deepseek`. Only development feedback is sent. The default seeds are public test cases. The current model adapter uses synchronous code generation and automatic revision, with one world per split.
+Open the exported HTML to inspect the trajectory offline. Each invocation creates a [timestamped run folder](docs/pilot.md#run-directories). For a paid model trial, set DEEPSEEK_API_KEY in a local .env and run `python -m harness run --deepseek`. The default makes five billable requests even if the first policy succeeds. Use `--attempts 1` for one submission. Only development feedback is sent. The default seeds are public test cases. The current model adapter uses synchronous code generation and automatic revision, with one world per split.
 
-The [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
+The original 12-block task used binary scoring. Its [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
 
 ## Research reports
 
@@ -28,7 +28,7 @@ Browse the [report index](report/README.md). Each published experiment has one n
 
 ## First task · Find the Red Wool
 
-Spawn in complex, vanilla-generated terrain on **Peaceful** difficulty. Find and break one designated red wool block before the deadline. The evaluator checks the player's actual block break. Seeing the wool, reaching it, or breaking a different block earns no credit.
+Follow a winding forest trail to a hidden summit on **Peaceful** difficulty. Avoid drops and break the red wool without modifying the terrain. A break at tick `t < 1200` earns **100 × (1200 − t) / 1200** points. All other outcomes earn zero. The evaluator checks the player's actual block break. Seeing the wool, reaching it, or breaking a different block earns no credit.
 
 The [task definition](tasks/find_red_wool/README.md) describes seed selection, reproducible resets, scoring and termination. Development worlds supply detailed feedback. Separate hidden worlds measure whether the policy generalizes.
 
@@ -37,8 +37,8 @@ The [task definition](tasks/find_red_wool/README.md) describes seed selection, r
 1. **Write.** Inspect the task, API, examples and starter policy. Edit files, compile and run local checks in the sandbox.
 2. **Submit.** Freeze the policy and evaluate it in fresh copies of the development worlds. Each accepted submission spends one of five chances.
 3. **Inspect.** Read the score, termination reason and event timeline. Open any tick to inspect player position, yaw, pitch, inputs, motion and every nearby block or air cell.
-4. **Revise.** Compare trajectories, test a hypothesis and edit or restore a previous version. The agent can finish early.
-5. **Evaluate.** Freeze the selected policy before running hidden worlds. Report success rate, attempts used, costs and improvement across attempts.
+4. **Revise.** Compare trajectories, test a hypothesis and edit or restore a previous version. The pilot uses the configured submission budget and selects the highest development score.
+5. **Evaluate.** Freeze the selected policy before running hidden worlds. Report mean score, success rate, attempts used, costs and improvement across attempts.
 
 For example, a player might keep jumping into an overhang. A useful report shows the requested jump, exact pose and velocity, collision shapes overhead, air above the intended landing, and how all of these changed over successive ticks. The model should be able to distinguish a blocked jump from an ignored input.
 

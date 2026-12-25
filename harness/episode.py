@@ -91,7 +91,16 @@ def worker(code, cwd):
         p.stdout.close()
 
 
-def play(code, seed, dest, limit=600):
+LIMIT = 1200
+
+
+def score(reason, tick, limit=LIMIT):
+    if reason != "success" or tick >= limit:
+        return 0
+    return round(100 * (limit - tick) / limit, 4)
+
+
+def play(code, seed, dest, limit=LIMIT):
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=False)
     result = {"score": 0, "ticks": 0, "reason": "policy_error", "events": []}
@@ -165,6 +174,8 @@ def play(code, seed, dest, limit=600):
                                 frame["end"] = "policy_error"
                             frame["action"] = action
                             conn.sendall((json.dumps(action) + "\n").encode())
+                            if not action.get("stop"):
+                                frame["action"] = json.loads(stream.readline(4096))
                             stall = (
                                 stall + 1
                                 if obs["wall"] and action.get("forward")
@@ -172,12 +183,14 @@ def play(code, seed, dest, limit=600):
                             )
                             if stall == 8:
                                 result["events"].append([t, "wall contact for 8 ticks"])
-                        trace.write(json.dumps(frame, separators=(",", ":")) + "\n")
                         if "end" in frame:
                             result.update(
                                 reason=frame["end"],
-                                score=int(frame["end"] == "success"),
+                                score=score(frame["end"], t, limit),
                             )
+                            frame["score"] = result["score"]
+                        trace.write(json.dumps(frame, separators=(",", ":")) + "\n")
+                        if "end" in frame:
                             break
                 if server.wait(timeout=45) != 0:
                     raise RuntimeError(f"Minecraft failed, see {dest}/server.log")

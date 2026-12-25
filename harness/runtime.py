@@ -65,7 +65,7 @@ def compile_adapter():
 
 
 def snapshot(seed):
-    return BUILD / f"26.3-{seed}.blocks.gz"
+    return BUILD / f"26.3-ridge-v1-{seed}.blocks.gz"
 
 
 def launch(work, seed, port, token, limit, log):

@@ -19,7 +19,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
+
 import net.minecraft.world.phys.*;
 
 public class Wool {
@@ -33,55 +33,24 @@ public class Wool {
     PrintWriter output;
     boolean won, attacking;
     int tick;
-    final int limit=Integer.getInteger("bench.ticks",600);
+    final int limit=Integer.getInteger("bench.ticks",1200);
     final Map<String,Integer> palette=new LinkedHashMap<>();
     Map<BlockPos,Integer> previous=Map.of();
 
-    BlockPos surface(int x,int z) {
-        level.getChunk(x>>4,z>>4);
-        var p=new BlockPos(x,level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z),z);
-        if(!level.getBlockState(p.below()).isSolidRender() || !level.getFluidState(p.below()).isEmpty()) return null;
-        for(int y=0;y<=2;y++) if(!level.getBlockState(p.above(y)).getCollisionShape(level,p.above(y)).isEmpty()) return null;
-        return level.getFluidState(p).isEmpty() ? p : null;
-    }
+    Ridge ridge;
 
-    // Pick a traversable 12-block transect with elevation changes. Vary approach direction.
-    void site() {
-        var rng=new Random(level.getSeed());
-        int dx=rng.nextBoolean()?1:-1, dz=0;
-        if(rng.nextBoolean()){dz=dx; dx=0;}
-        for(int i=0;i<3500;i++) {
-            int x=rng.nextInt(129)-64+(i/500)*160,z=rng.nextInt(129)-64;
-            var first=surface(x,z);
-            if(first==null) continue;
-            var last=first;
-            int relief=0;
-            for(int n=1;n<=12;n++) {
-                var next=surface(x+dx*n,z+dz*n);
-                if(next==null || Math.abs(next.getY()-last.getY())>1) break;
-                relief+=Math.abs(next.getY()-last.getY());
-                last=next;
-                if(n==12 && relief>=2 && level.isEmptyBlock(next)) {
-                    var eye=Vec3.atBottomCenterOf(first).add(0,1.62,0);
-                    var ray=level.clip(new ClipContext(eye,Vec3.atCenterOf(last),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty()));
-                    if(ray.getType()==HitResult.Type.MISS) {start=first; target=last; return;}
-                }
-            }
-        }
-        throw new IllegalStateException("No suitable route for seed "+level.getSeed());
-    }
-
-    // Cache normal generation once. Include the entire legal area plus the observation horizon.
     void snapshot() throws IOException {
         Path path=Path.of(System.getProperty("bench.snapshot"));
         if(!Files.exists(path)) {
-            site();
+            ridge.build();
+            start=Ridge.START;
+            target=ridge.target();
             Path tmp=Files.createTempFile(path.getParent(),"world",".tmp");
             try(var out=new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(tmp))))) {
                 out.writeLong(level.getSeed());
                 out.writeLong(start.asLong());
                 out.writeLong(target.asLong());
-                for(var pos:BlockPos.betweenClosed(start.offset(-54,-54,-54),start.offset(54,54,54))) {
+                for(var pos:ridge.volume()) {
                     out.writeInt(Block.getId(level.getBlockState(pos)));
                 }
             }
@@ -91,7 +60,8 @@ public class Wool {
             if(in.readLong()!=level.getSeed()) throw new IOException("Seed mismatch");
             start=BlockPos.of(in.readLong());
             target=BlockPos.of(in.readLong());
-            for(var pos:BlockPos.betweenClosed(start.offset(-54,-54,-54),start.offset(54,54,54))) {
+            if(!start.equals(Ridge.START) || !target.equals(ridge.target())) throw new IOException("Invalid endpoints");
+            for(var pos:ridge.volume()) {
                 var expected=Block.stateById(in.readInt());
                 if(level.getBlockState(pos)!=expected) level.setBlock(pos,expected,18);
             }
@@ -109,9 +79,13 @@ public class Wool {
         var rules=level.getGameRules();
         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,false,server);
         rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED,0,server);
+        ridge=new Ridge(level);
         snapshot();
         System.out.println("BENCH site "+start+" "+target);
+        ridge.validate();
         level.setBlockAndUpdate(target,Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
+        PlayerBlockBreakEvents.BEFORE.register((world,actor,pos,state,be)->
+            actor!=player || (world==level && pos.equals(target) && state.is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))));
         PlayerBlockBreakEvents.AFTER.register((world,actor,pos,state,be)->{
             if(actor==player && world==level && pos.equals(target) && state.is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))) won=true;
         });
@@ -126,6 +100,7 @@ public class Wool {
         h.runAtTickTime(90,()->{
             // Clear generation-time settling differences immediately before recording tick zero.
             try {snapshot();} catch(IOException e) {throw new UncheckedIOException(e);}
+            ridge.validate();
             level.setBlockAndUpdate(target,Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
             player=server.getPlayerList().getPlayerByName("WoolPlayer");
             player.snapTo(Vec3.atBottomCenterOf(start),0,0);
@@ -218,8 +193,8 @@ public class Wool {
         var frame=new JsonObject();
         frame.add("obs",observe());
         capture(frame);
-        String reason=won?"success":!player.isAlive()?"death":!level.getBlockState(target).is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))?"target_loss":
-            player.blockPosition().distSqr(start)>32*32?"bounds":tick>=limit?"timeout":null;
+        String reason=tick>=limit?"timeout":won?"success":!player.isAlive()?"death":!level.getBlockState(target).is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))?"target_loss":
+            ridge.outside(player.blockPosition())?"bounds":null;
         if(reason!=null) frame.addProperty("end",reason);
         output.println(JSON.toJson(frame));
         if(reason!=null) {finish(h); return;}
@@ -229,7 +204,10 @@ public class Wool {
             controls.look(a.get("yaw").getAsFloat(),a.get("pitch").getAsFloat());
             controls.setForward(a.get("forward").getAsFloat());
             if(a.get("jump").getAsBoolean()) controls.start(EntityPlayerActionPack.ActionType.JUMP,EntityPlayerActionPack.Action.once());
-            boolean attack=a.get("attack").getAsBoolean();
+            boolean attack=a.get("attack").getAsBoolean() && player.pick(4.5,1,false) instanceof BlockHitResult hit
+                    && hit.getType()==HitResult.Type.BLOCK && hit.getBlockPos().equals(target);
+            a.addProperty("attack",attack);
+            output.println(JSON.toJson(a));
             if(attack!=attacking) {
                 controls.start(EntityPlayerActionPack.ActionType.ATTACK,attack?EntityPlayerActionPack.Action.continuous():null);
                 attacking=attack;

@@ -6,12 +6,56 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from harness.episode import inspect, worker, exchange, PolicyError, validate
+from harness.episode import (
+    inspect,
+    worker,
+    exchange,
+    PolicyError,
+    validate,
+    score,
+    LIMIT,
+)
 from harness.trial import trial, distance, feedback
 from harness.__main__ import run_path
 
 
 class PilotTests(unittest.TestCase):
+    def test_time_score(self):
+        values = [score("success", tick) for tick in range(LIMIT + 1)]
+        self.assertTrue(all(a > b for a, b in zip(values, values[1:])))
+        self.assertEqual(values[0], 100)
+        self.assertEqual(values[LIMIT // 2], 50)
+        self.assertEqual(values[-1], 0)
+        self.assertEqual(score("success", LIMIT + 1), 0)
+        for reason in (
+            "timeout",
+            "bounds",
+            "policy_error",
+            "death",
+            "stop",
+            "target_loss",
+        ):
+            self.assertEqual(score(reason, 1), 0)
+
+    def test_speed_revision(self):
+        def evaluate(code, seed, folder):
+            folder.mkdir()
+            points = {"slow": 30, "fast": 75, "last": 60}[code]
+            return dict(score=points, reason="success", ticks=1200 - 12 * points)
+
+        with (
+            patch("harness.trial.play", side_effect=evaluate) as play,
+            patch("harness.trial.feedback", return_value={}),
+            patch(
+                "harness.trial.deepseek.generate",
+                side_effect=[(c, {}) for c in ("slow", "fast", "last")],
+            ),
+        ):
+            report = trial(self.root / "speed", 42, 7, 3)
+            self.assertEqual(report["selected"], 2)
+            self.assertEqual(report["development_last"], 60)
+            self.assertEqual(play.call_args.args[:2], ("fast", 7))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
