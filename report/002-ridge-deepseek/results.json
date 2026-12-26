@@ -1,0 +1,312 @@
+{
+  "revision": "de7e721",
+  "model": "deepseek-flash",
+  "manifest": {
+    "run_id": "20261225T135211Z-8c8e3785-deepseek-flash",
+    "dev": 42,
+    "holdout": 7,
+    "ticks": 1200,
+    "task": "ridge-v1",
+    "scoring": "linear-100-v1",
+    "game": "26.3",
+    "difficulty": "peaceful"
+  },
+  "scout_run": "20261225T122128Z-b1020aa4-scout",
+  "scout": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "sha256": "1996a5e6154b327ec4ab81c6cf8347fb68e500f3086bef35fe139377dc3f354b",
+        "score": 63.5,
+        "ticks": 438,
+        "reason": "success",
+        "events": [
+          [
+            367,
+            "first sighting"
+          ]
+        ],
+        "snapshot": "fdc9240e6155d8fb2cd856f9f5a88df6979e6efc46ae49da0f6bae4bba0e75b3",
+        "initial_frame": "4faf132a9adfb88d8d7c034686bae0dd26df22d1056381e024ad8632265b99a7",
+        "metrics": {
+          "peak_rise": 18.25,
+          "horizontal_distance": 81.29,
+          "wall_ticks": 0,
+          "unique_columns": 83,
+          "first_sighting": 367
+        }
+      }
+    ],
+    "status": "finished",
+    "selected": 1,
+    "development_best": 63.5,
+    "development_last": 63.5,
+    "holdout": {
+      "score": 61.6667,
+      "ticks": 460,
+      "reason": "success",
+      "events": [
+        [
+          384,
+          "first sighting"
+        ]
+      ],
+      "snapshot": "79b5d398fca9adbd0283774be5959d26d8ed31b51636470aaac6ff0ff0e61648",
+      "initial_frame": "ce9daca1f1218a91e306116235249d4c8a47fdfaef3d694b4d03747b189d907b",
+      "metrics": {
+        "peak_rise": 18.25,
+        "horizontal_distance": 85.25,
+        "wall_ticks": 1,
+        "unique_columns": 87,
+        "first_sighting": 384
+      }
+    },
+    "score": 61.6667
+  },
+  "deepseek": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "sha256": "ae8f54c553e7e604cff53766e8ee5bab07d83a6bbffc45a988b0f9fbaf376aea",
+        "score": 0,
+        "ticks": 59,
+        "reason": "bounds",
+        "events": [],
+        "snapshot": "fdc9240e6155d8fb2cd856f9f5a88df6979e6efc46ae49da0f6bae4bba0e75b3",
+        "initial_frame": "4faf132a9adfb88d8d7c034686bae0dd26df22d1056381e024ad8632265b99a7",
+        "usage": 1467,
+        "metrics": {
+          "peak_rise": 2.25,
+          "horizontal_distance": 7.71,
+          "wall_ticks": 9,
+          "unique_columns": 9,
+          "first_sighting": null
+        }
+      },
+      {
+        "attempt": 2,
+        "sha256": "53f17e3d6d840b32737745cd4b13b087424a4a51b708a67389fb738035658ce7",
+        "score": 0,
+        "ticks": 0,
+        "reason": "policy_error",
+        "events": [],
+        "snapshot": "fdc9240e6155d8fb2cd856f9f5a88df6979e6efc46ae49da0f6bae4bba0e75b3",
+        "initial_frame": "4faf132a9adfb88d8d7c034686bae0dd26df22d1056381e024ad8632265b99a7",
+        "error": "ReferenceError: peaky is not defined\n    at act (<input>:1:828)\n    at <anonymous> (<input>:1:27)\n",
+        "action_edit": 1.0,
+        "aligned_ticks": 1,
+        "position_rmse_blocks": 0.0,
+        "usage": 8084,
+        "metrics": {
+          "peak_rise": 0.0,
+          "horizontal_distance": 0,
+          "wall_ticks": 0,
+          "unique_columns": 1,
+          "first_sighting": null
+        }
+      },
+      {
+        "attempt": 3,
+        "sha256": "cf1520965bdb4b93dafca894688d050b378ab92bb934c58034c3c48008fae9df",
+        "score": 0,
+        "ticks": 1200,
+        "reason": "timeout",
+        "events": [],
+        "snapshot": "fdc9240e6155d8fb2cd856f9f5a88df6979e6efc46ae49da0f6bae4bba0e75b3",
+        "initial_frame": "4faf132a9adfb88d8d7c034686bae0dd26df22d1056381e024ad8632265b99a7",
+        "action_edit": 1.0,
+        "aligned_ticks": 1,
+        "position_rmse_blocks": 0.0,
+        "usage": 4373,
+        "metrics": {
+          "peak_rise": 0.0,
+          "horizontal_distance": 150.96,
+          "wall_ticks": 0,
+          "unique_columns": 1,
+          "first_sighting": null
+        }
+      },
+      {
+        "attempt": 4,
+        "sha256": "ad0950437153e795bb61b173488cb241e8f3a2183ea08103480dc77c515bf26c",
+        "score": 0,
+        "ticks": 1200,
+        "reason": "timeout",
+        "events": [
+          [
+            19,
+            "wall contact for 8 ticks"
+          ],
+          [
+            52,
+            "wall contact for 8 ticks"
+          ],
+          [
+            69,
+            "wall contact for 8 ticks"
+          ],
+          [
+            117,
+            "wall contact for 8 ticks"
+          ],
+          [
+            129,
+            "wall contact for 8 ticks"
+          ],
+          [
+            174,
+            "wall contact for 8 ticks"
+          ],
+          [
+            285,
+            "wall contact for 8 ticks"
+          ],
+          [
+            318,
+            "wall contact for 8 ticks"
+          ],
+          [
+            448,
+            "wall contact for 8 ticks"
+          ],
+          [
+            498,
+            "wall contact for 8 ticks"
+          ],
+          [
+            523,
+            "wall contact for 8 ticks"
+          ],
+          [
+            626,
+            "wall contact for 8 ticks"
+          ],
+          [
+            654,
+            "wall contact for 8 ticks"
+          ],
+          [
+            683,
+            "wall contact for 8 ticks"
+          ],
+          [
+            734,
+            "wall contact for 8 ticks"
+          ],
+          [
+            773,
+            "wall contact for 8 ticks"
+          ],
+          [
+            831,
+            "wall contact for 8 ticks"
+          ],
+          [
+            1091,
+            "wall contact for 8 ticks"
+          ],
+          [
+            1140,
+            "wall contact for 8 ticks"
+          ]
+        ],
+        "snapshot": "fdc9240e6155d8fb2cd856f9f5a88df6979e6efc46ae49da0f6bae4bba0e75b3",
+        "initial_frame": "4faf132a9adfb88d8d7c034686bae0dd26df22d1056381e024ad8632265b99a7",
+        "action_edit": 1.0,
+        "aligned_ticks": 1200,
+        "position_rmse_blocks": 9.572627584455,
+        "usage": 14540,
+        "metrics": {
+          "peak_rise": 6.25,
+          "horizontal_distance": 125.7,
+          "wall_ticks": 352,
+          "unique_columns": 55,
+          "first_sighting": null
+        }
+      },
+      {
+        "attempt": 5,
+        "sha256": "431800de42d1abb573cfc32f7d04532f8a19e6dabb8e59aad074fb2efdfbf01b",
+        "score": 40.25,
+        "ticks": 717,
+        "reason": "success",
+        "events": [
+          [
+            243,
+            "wall contact for 8 ticks"
+          ],
+          [
+            326,
+            "wall contact for 8 ticks"
+          ],
+          [
+            544,
+            "wall contact for 8 ticks"
+          ],
+          [
+            589,
+            "first sighting"
+          ],
+          [
+            666,
+            "wall contact for 8 ticks"
+          ]
+        ],
+        "snapshot": "fdc9240e6155d8fb2cd856f9f5a88df6979e6efc46ae49da0f6bae4bba0e75b3",
+        "initial_frame": "4faf132a9adfb88d8d7c034686bae0dd26df22d1056381e024ad8632265b99a7",
+        "action_edit": 0.9758333333333333,
+        "aligned_ticks": 717,
+        "position_rmse_blocks": 20.374728417117755,
+        "usage": 17458,
+        "metrics": {
+          "peak_rise": 20.25,
+          "horizontal_distance": 80.7,
+          "wall_ticks": 69,
+          "unique_columns": 88,
+          "first_sighting": 589
+        }
+      }
+    ],
+    "status": "finished",
+    "selected": 5,
+    "development_best": 40.25,
+    "development_last": 40.25,
+    "holdout": {
+      "score": 0,
+      "ticks": 666,
+      "reason": "bounds",
+      "events": [
+        [
+          128,
+          "wall contact for 8 ticks"
+        ],
+        [
+          171,
+          "wall contact for 8 ticks"
+        ],
+        [
+          377,
+          "wall contact for 8 ticks"
+        ],
+        [
+          630,
+          "first sighting"
+        ],
+        [
+          649,
+          "wall contact for 8 ticks"
+        ]
+      ],
+      "snapshot": "79b5d398fca9adbd0283774be5959d26d8ed31b51636470aaac6ff0ff0e61648",
+      "initial_frame": "ce9daca1f1218a91e306116235249d4c8a47fdfaef3d694b4d03747b189d907b",
+      "metrics": {
+        "peak_rise": 16.25,
+        "horizontal_distance": 80.54,
+        "wall_ticks": 82,
+        "unique_columns": 87,
+        "first_sighting": 630
+      }
+    },
+    "score": 0
+  }
+}
