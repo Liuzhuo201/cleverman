@@ -1,1 +1,1 @@
-{"schemaVersion":1,"id":"woolbench","version":"0.1.0","entrypoints":{"fabric-gametest":["bench.Wool"]},"mixins":["bench.mixins.json"]}
+{"schemaVersion":1,"id":"clevermanbench","version":"0.1.0","entrypoints":{"fabric-gametest":["bench.GameServer"]},"mixins":["bench.mixins.json"]}

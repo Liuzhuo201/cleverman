@@ -28,6 +28,6 @@ The [pilot setup](../../docs/pilot.md#reproducibility-and-comparison) selects si
 
 ## Reproduction
 
-Follow the [setup guide](../../docs/pilot.md#run), then run `python -m harness run --dev 42 --holdout 7` for Scout. Compare snapshot and initial frame hashes with the [recorded results](results.json) before comparing tick counts.
+This historical pilot uses the original terrain and binary scoring. Use commit `f46c581` and its setup guide, then run `python -m harness run --dev 42 --holdout 7` for Scout. Compare snapshot and initial frame hashes with the [recorded results](results.json) before comparing tick counts.
 
 To replay a saved Flash policy, add `--policy path/to/policy.js` to the Scout command. The published results include policy hashes. Exact replay requires the matching local policy files and world snapshots. A fresh [model trial](../../docs/pilot.md#model-apis) generates new policies and may incur API charges.

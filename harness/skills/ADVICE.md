@@ -1,0 +1,1 @@
+Record the starting position before applying relative bounds. Measure net progress over several ticks to catch loops. Check the footing ahead before moving, including when a target becomes visible. Look around if the next landing is unknown. Change direction or backtrack after sustained wall contact.

@@ -3,6 +3,7 @@
 | ID | Experiment | Main finding | Data |
 | --- | --- | --- | --- |
 | 001 | [Finding red wool with Scout and DeepSeek Flash](001-red-wool-pilot/README.md) | Both Scout and the revised Flash policy succeeded on both worlds. Scout finished sooner on each. | [Results](001-red-wool-pilot/results.json) |
+| 002 | [DeepSeek Flash on the forest ridge](002-ridge-deepseek/README.md) | Submission 5 scored 40.25 on development, then fell on the holdout's last turn. | [Results](002-ridge-deepseek/results.json) |
 
 ## Publishing an experiment
 

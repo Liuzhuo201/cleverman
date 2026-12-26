@@ -6,12 +6,59 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from harness.episode import inspect, worker, exchange, PolicyError, validate
+from harness.episode import (
+    inspect,
+    worker,
+    exchange,
+    PolicyError,
+    validate,
+)
+from harness.registry import load_task
 from harness.trial import trial, distance, feedback
 from harness.__main__ import run_path
 
 
 class PilotTests(unittest.TestCase):
+    def test_time_score(self):
+        task = load_task()
+        LIMIT = task.max_ticks
+
+        def score(reason, tick):
+            return task.evaluator.score(reason, tick, LIMIT)
+
+        values = [score("success", tick) for tick in range(LIMIT + 1)]
+        self.assertTrue(all(a > b for a, b in zip(values, values[1:])))
+        self.assertEqual(values[0], 100)
+        self.assertEqual(values[LIMIT // 2], 50)
+        self.assertEqual(values[-1], 0)
+        self.assertEqual(score("success", LIMIT + 1), 0)
+        for reason in (
+            "timeout",
+            "bounds",
+            "policy_error",
+            "death",
+            "stop",
+            "target_loss",
+        ):
+            self.assertEqual(score(reason, 1), 0)
+
+    def test_speed_revision(self):
+        def evaluate(code, seed, folder, *, task, helpers):
+            folder.mkdir()
+            points = {"slow": 30, "fast": 75, "last": 60}[code]
+            return dict(score=points, reason="success", ticks=1200 - 12 * points)
+
+        with (
+            patch("harness.trial.play", side_effect=evaluate) as play,
+            patch("harness.trial.feedback", return_value={}),
+        ):
+            model = Mock(provider="test", model="fixture")
+            model.generate.side_effect = [(c, {}) for c in ("slow", "fast", "last")]
+            report = trial(self.root / "speed", 42, 7, 3, model=model)
+            self.assertEqual(report["selected"], 2)
+            self.assertEqual(report["development_last"], 60)
+            self.assertEqual(play.call_args.args[:2], ("fast", 7))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -87,11 +134,11 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(distance(folder, folder)["action_edit"], 0)
 
     def test_budget_and_holdout(self):
-        def evaluate(code, seed, folder):
+        def evaluate(code, seed, folder, *, task, helpers):
             folder.mkdir()
             return dict(score=int(seed == 7), error="example")
 
-        model = Mock()
+        model = Mock(provider="test", model="fixture")
         model.generate.return_value = ("policy", {})
         with patch("harness.trial.play", side_effect=evaluate) as play:
             report = trial(self.root / "run", 42, 7, 5, model=model)

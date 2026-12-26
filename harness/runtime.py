@@ -5,15 +5,19 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
+from .registry import ROOT, load_task
 
-ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "benchmark"
 LIB = BUILD / "build/lib"
 LAB = BUILD / "lab"
-MOD = BUILD / "woolbench.jar"
 
 
-def prepare():
+def mod(task):
+    return BUILD / f"{task.id}.jar"
+
+
+def prepare(task=None):
     BUILD.mkdir(parents=True, exist_ok=True)
     if not (LIB / "gametest.jar").exists() or not list(LAB.glob("fabric-carpet*.jar")):
         (BUILD / "build").mkdir(exist_ok=True)
@@ -23,13 +27,16 @@ def prepare():
             env={**os.environ, "CLEVERMAN_LAB": str(LAB)},
             check=True,
         )
-    compile_adapter()
+    compile_adapter(task or load_task())
 
 
-def compile_adapter():
+def compile_adapter(task):
+    with tempfile.TemporaryDirectory(dir=BUILD) as classes:
+        _compile(task, Path(classes))
+
+
+def _compile(task, output):
     src = ROOT / "environment"
-    output = BUILD / "classes"
-    output.mkdir(exist_ok=True, parents=True)
     subprocess.run(
         [
             "javac",
@@ -42,6 +49,7 @@ def compile_adapter():
             "-d",
             output,
             *src.glob("*.java"),
+            *task.directory.rglob("*.java"),
         ],
         check=True,
     )
@@ -49,7 +57,7 @@ def compile_adapter():
         [
             "jar",
             "cf",
-            MOD,
+            mod(task),
             "-C",
             output,
             ".",
@@ -64,14 +72,14 @@ def compile_adapter():
     )
 
 
-def snapshot(seed):
-    return BUILD / f"26.3-{seed}.blocks.gz"
+def snapshot(seed, task):
+    return BUILD / f"26.3-{task.key}-{seed}.blocks.gz"
 
 
-def launch(work, seed, port, token, limit, log):
+def launch(work, seed, port, token, limit, log, task):
     mods = work / "mods"
     mods.mkdir()
-    for f in [*LAB.glob("fabric-*.jar"), LIB / "gametest.jar", MOD]:
+    for f in [*LAB.glob("fabric-*.jar"), LIB / "gametest.jar", mod(task)]:
         shutil.copy2(f, mods)
     cp = os.pathsep.join(
         str(f)
@@ -84,7 +92,11 @@ def launch(work, seed, port, token, limit, log):
             "java",
             "-Xmx2G",
             "-Dfabric-api.gametest",
-            f"-Dbench.snapshot={snapshot(seed)}",
+            f"-Dbench.snapshot={snapshot(seed, task)}",
+            f"-Dbench.task={task.adapter}",
+            f"-Dbench.scenario={task.scenario}",
+            f"-Dbench.difficulty={task.difficulty.upper()}",
+            f"-Dbench.mobs={str(task.spawn_mobs).lower()}",
             f"-Dbench.seed={seed}",
             f"-Dbench.port={port}",
             f"-Dbench.token={token}",

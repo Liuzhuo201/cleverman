@@ -38,7 +38,7 @@ function draw(){
  ctx.lineTo(-9,-8);ctx.lineTo(9,-8);ctx.closePath();ctx.fill();ctx.restore();
  el('counter').textContent=t+' / '+slider.max;
  const {rays,...pose}=o;
- el('details').textContent=JSON.stringify({action:f.action,end:f.end,...pose},null,2);
+ el('details').textContent=JSON.stringify({requested:f.requested,action:f.action,end:f.end,score:f.score,...pose},null,2);
  el('cell').textContent='';
 }
 canvas.onmousemove=e=>{

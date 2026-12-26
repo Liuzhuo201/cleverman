@@ -12,7 +12,9 @@ Use Python 3.13 and JDK 25. Run from the repository root with a fresh output dir
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m harness run
+python -m harness tasks
+python -m harness describe find_red_wool
+python -m harness run --task find_red_wool --scenario ridge
 # Copy the printed directory into $run
 $run = "runs/<run-id>"
 python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
@@ -20,9 +22,19 @@ python -m harness replay "$run/1/dev" "$run/1/dev/replay.html"
 
 Open the exported HTML to inspect the trajectory offline. Each invocation creates a [timestamped run folder](docs/pilot.md#run-directories). The default Scout policy needs no credentials.
 
-For a model trial, copy [env.example](env.example) to `.env` in the repository root and [configure one or both APIs](docs/pilot.md#model-apis). Run `python -m harness run --openai` or `python -m harness run --anthropic`. The selected endpoint receives the task and development feedback. Requests may incur charges. The default seeds are public test cases.
+For a model trial, copy [env.example](env.example) to `.env` in the repository root and [configure one or both APIs](docs/pilot.md#model-apis). Run `python -m harness run --openai` or `python -m harness run --anthropic`. The selected endpoint receives the task and development feedback. The default uses five potentially billable calls including revisions after success. The default seeds are public test cases.
 
-The [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
+The original 12-block task used binary scoring. Its [red wool pilot report](report/001-red-wool-pilot/README.md) compares Scout with two DeepSeek submissions and examines where the revised policy spent its extra time.
+
+## Choosing a task
+
+A task defines the objective and scoring. A scenario defines the terrain and starting conditions. The default `python -m harness run` still runs Scout on the marked ridge. Use `--scenario unmarked` with a custom policy or a model to remove the dirt markings while preserving the climb. For example, with an OpenAI-compatible endpoint configured for DeepSeek, run one paid submission with optional assistance.
+
+```powershell
+python -m harness run --task find_red_wool --scenario unmarked --openai --model deepseek-flash --attempts 1 --skills atomic --advice enabled
+```
+
+See the [task authoring guide](tasks/README.md) to add another objective and the [pilot guide](docs/pilot.md#task-selection) for flags and defaults.
 
 ## Research reports
 
@@ -30,7 +42,7 @@ Browse the [report index](report/README.md). Each published experiment has one n
 
 ## First task · Find the Red Wool
 
-Spawn in complex, vanilla-generated terrain on **Peaceful** difficulty. Find and break one designated red wool block before the deadline. The evaluator checks the player's actual block break. Seeing the wool, reaching it, or breaking a different block earns no credit.
+Climb a forest ridge to a hidden summit on **Peaceful** difficulty. Avoid drops and break the red wool without modifying the terrain. A break at tick `t < 1200` earns **100 × (1200 − t) / 1200** points. All other outcomes earn zero. The evaluator checks the player's actual block break. Seeing the wool, reaching it, or breaking a different block earns no credit.
 
 The [task definition](tasks/find_red_wool/README.md) describes seed selection, reproducible resets, scoring and termination. Development worlds supply detailed feedback. Separate hidden worlds measure whether the policy generalizes.
 
@@ -39,8 +51,8 @@ The [task definition](tasks/find_red_wool/README.md) describes seed selection, r
 1. **Write.** Inspect the task, API, examples and starter policy. Edit files, compile and run local checks in the sandbox.
 2. **Submit.** Freeze the policy and evaluate it in fresh copies of the development worlds. Each accepted submission spends one of five chances.
 3. **Inspect.** Read the score, termination reason and event timeline. Open any tick to inspect player position, yaw, pitch, inputs, motion and every nearby block or air cell.
-4. **Revise.** Compare trajectories, test a hypothesis and edit or restore a previous version. The agent can finish early.
-5. **Evaluate.** Freeze the selected policy before running hidden worlds. Report success rate, attempts used, costs and improvement across attempts.
+4. **Revise.** Compare trajectories, test a hypothesis and edit or restore a previous version. The pilot uses the configured submission budget and selects the highest development score.
+5. **Evaluate.** Freeze the selected policy before running hidden worlds. Report mean score, success rate, attempts used, costs and improvement across attempts.
 
 For example, a player might keep jumping into an overhang. A useful report shows the requested jump, exact pose and velocity, collision shapes overhead, air above the intended landing, and how all of these changed over successive ticks. The model should be able to distinguish a blocked jump from an ignored input.
 

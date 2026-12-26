@@ -19,9 +19,25 @@ python -m harness frame "$run/1/dev" 0 --radius 2
 
 Open the HTML file locally. Scrub the timeline, choose any height layer and hover over a cell. The arrow shows the player's location and yaw. The right panel shows exact pose, pitch, collision flags and controls. For full precision including all rays and all 4,913 cells, omit the radius argument in the frame command. Tick t shows the state before the displayed command. Tick t+1 shows its effect. The terminal frame has no next action.
 
+## Task selection
+
+`python -m harness tasks` lists installed tasks and scenarios. Use `python -m harness describe find_red_wool --scenario unmarked` to inspect the public instructions, versions, limits and baseline. Neither command starts Java or contacts a model. Setup compiles the chosen task and its scenarios. A run performs setup automatically.
+
+| Option | Behavior |
+| --- | --- |
+| `--task find_red_wool` | Default objective. See [task modules](../tasks/README.md). |
+| `--scenario ridge` | Default marked course with Scout. Use `unmarked` with an explicit policy or provider. |
+| `--model ID` | Overrides the configured model name for the selected provider. Leaves endpoint and credentials unchanged. |
+| `--skills none` | Default. Use `atomic` to load [geometry and ray helpers](../harness/skills/atomic.js) in QuickJS before the policy. The model also receives their source. |
+| `--advice disabled` | Default. Use `enabled` to append [navigation advice](../harness/skills/ADVICE.md) to model instructions. |
+
+The helpers expose `skills.lookAt(eye, point)`, `skills.offset(position, origin)` and `skills.ray(obs, yawOffset, pitch)`. The last returns a sampled first hit or null. Missing data gives no guarantee of safe ground. Skills have the same observation and memory constraints as policies. Help settings stay fixed for all attempts and the holdout.
+
+The run manifest includes the task and scenario versions, current Git HEAD when available, scoring ID, provider, model, assistance settings and hashes of enabled assistance files. Use a clean checkout for reproducible trials.
+
 ## Build check
 
-Run `python -m unittest discover -v` for local tests. Set `$env:CLEVERMAN_INTEGRATION='1'` in PowerShell before running the same command to include the CI smoke test. It compiles the active adapter, runs Scout on public seed 7 and checks the score, termination and tick sequence. It requires no model credentials. Add tests in discoverable `test_*.py` files.
+Run `python -m unittest discover -v` for local tests. Set `$env:CLEVERMAN_INTEGRATION='1'` in PowerShell before running the same command to include the CI smoke test. It compiles the active adapter, runs Scout on public seed 7 and checks the score, termination and tick sequence. It also replays Scout's recorded actions on the unmarked variant as a geometry check. Seed 42 exercises falls and blocked attacks. It requires no model credentials. Add tests in discoverable `test_*.py` files.
 
 ## Run directories
 
@@ -42,7 +58,7 @@ For compatible providers, set the base URL and model ID to values supported by y
 
 The first request supplies the task and JS contract. Subsequent requests include the previous source, development result, events, sampled trajectory, and a complete local cube at the first sustained wall contact or the final tick. The model sees a compact selection automatically. Full tick traces are available locally to the operator. No holdout feedback is sent. The model returns a complete replacement policy each time. This adapter has no shell, interactive editor or arbitrary tool access.
 
-A model trial accepts 1–5 submissions (`--attempts`, default 5), ends on first development success, otherwise selects the last attempt, and evaluates the selected artifact once on the holdout. A local policy runs once per world. No cross-run attempt enforcement or automated rollback yet. Restore an old policy file manually for a new trial. Each folder contains policy.js, model.json and dev/. The trial report records scores, reasons, ticks, events and source hashes. Model metadata includes the selected API, model and any reported usage. Raw traces, local logs and manifests are private operator artifacts. Keep runs/ and build/ out of Git.
+A model trial uses all requested submissions (1-5, default 5), including after success. Each submission makes a billable API call. The highest development score wins, with the latest submission breaking ties. Only that policy runs on the holdout. A local policy runs once per world. No cross-run attempt enforcement or automated rollback yet. Restore an old policy file manually for a new trial. Each folder contains policy.js, model.json and dev/. The trial report records scores, reasons, ticks, events and source hashes. Model metadata includes API usage. Raw traces, local logs and manifests are private operator artifacts. Keep runs/ and build/ out of Git.
 
 ## Interface
 
@@ -50,12 +66,12 @@ Define a synchronous JavaScript function `act(o)`. Global variables persist duri
 
 Return an object such as `{yaw: -90, pitch: 0, forward: 1, jump: o.wall, attack: false}`. Angles are absolute degrees. Yaw zero looks along +Z and −90 along +X. Pitch is positive downward. Allowed ranges are ±360 yaw, ±90 pitch and ±1 forward. Jump, attack and stop are booleans. Omitted angles persist. Other controls default to zero or false. Hold attack over multiple ticks. The Carpet Survival player must break the designated block through ordinary controls. The server checks the actor, position and block type in the completed break event.
 
-Only success scores one. Stop, invalid policy, death, loss of target, leaving a 32-block spherical region or reaching 600 ticks score zero. Server or API failures interrupt the trial for operator inspection. Check server.log when world setup fails. Policy source is limited to 64 KiB, QuickJS heap to 16 MiB and JS execution to 100 ms per invocation. The JS context has no host callbacks. This local worker is not a hardened OS sandbox for adversarial public submissions.
+A confirmed break at tick t before 1200 earns `100 * (1200 - t) / 1200` points rounded to four decimals. Tick 1200 is a timeout. Stop, invalid policy, death, loss of target and leaving the [course bounds](../tasks/find_red_wool/README.md) also score zero. Compare requested and applied controls in the replay to see suppressed attacks. Server or API failures interrupt the trial for operator inspection. Check server.log when world setup fails. Policy source is limited to 64 KiB, QuickJS heap to 16 MiB and JS execution to 100 ms per invocation. The JS context has no host callbacks. This local worker is not a hardened OS sandbox for adversarial public submissions.
 
 ## Reproducibility and comparison
 
-Default seeds are 42 and 7. Override both with distinct signed 64-bit integers via --dev and --holdout. Normal terrain generation runs with structures disabled on Peaceful. The pilot searches for a traversable 12-block cardinal transect with at least two blocks of cumulative elevation change and a clear sightline from the start when facing the right direction. Some seeds have no suitable site. The narrow task tests orientation, approach, jumping, aiming and mining. Fully occluded targets and larger search regions remain future work.
+Default seeds are 42 and 7. Override both with distinct signed 64-bit integers via --dev and --holdout. The server builds a forest ridge in the generated Overworld. Seeds vary the mirrored turns, trail length and trees. The adapter validates the restored route and occlusion before scoring.
 
-The first run caches start, target and a 109³ block-state snapshot in build/benchmark/26.3-SEED.blocks.gz. Retain those files to reproduce the same terrain. Generation order can affect vegetation on independent machines. The adapter restores the snapshot before tick zero, disables random ticks and mob spawning, then places the target. Snapshots do not capture scheduled updates, entities or block-entity inventories. Compare snapshot and initial frame hashes before interpreting differences. The result contains no comparison if compilation failed and marks mismatched worlds explicitly.
+The first run caches start, target and a course snapshot in build/benchmark/26.3-find_red_wool-v2-ridge-v1-SEED.blocks.gz. Retain those files to reproduce the same terrain. Generation order can affect vegetation on independent machines. The adapter restores the snapshot before tick zero, disables random ticks and mob spawning, then places the target. Snapshots do not capture scheduled updates, entities or block-entity inventories. Compare snapshot and initial frame hashes before interpreting differences. The result contains no comparison if compilation failed and marks mismatched worlds explicitly.
 
 Action edit distance divides Levenshtein distance by the longer trace length. Tokens use yaw and pitch rounded to 15 degrees, forward rounded to half steps and exact button values. Position RMSE is the square root of mean squared Euclidean displacement over the shared tick prefix, in blocks. A different path or a timing shift can increase either diagnostic without reducing the score. Neither is a reward.

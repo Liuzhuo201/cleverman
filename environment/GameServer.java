@@ -7,9 +7,6 @@ import com.google.gson.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
-import java.nio.file.*;
-import java.util.zip.*;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -18,104 +15,47 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.*;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.*;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
+
 import net.minecraft.world.phys.*;
 
-public class Wool {
+public class GameServer {
     static final Gson JSON=new Gson();
     ServerLevel level;
     ServerPlayer player;
     EntityPlayerActionPack controls;
-    BlockPos start, target;
+    BlockPos start;
     Socket socket;
     BufferedReader input;
     PrintWriter output;
-    boolean won, attacking;
+    boolean attacking;
     int tick;
-    final int limit=Integer.getInteger("bench.ticks",600);
+    final int limit=Integer.getInteger("bench.ticks");
     final Map<String,Integer> palette=new LinkedHashMap<>();
     Map<BlockPos,Integer> previous=Map.of();
 
-    BlockPos surface(int x,int z) {
-        level.getChunk(x>>4,z>>4);
-        var p=new BlockPos(x,level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z),z);
-        if(!level.getBlockState(p.below()).isSolidRender() || !level.getFluidState(p.below()).isEmpty()) return null;
-        for(int y=0;y<=2;y++) if(!level.getBlockState(p.above(y)).getCollisionShape(level,p.above(y)).isEmpty()) return null;
-        return level.getFluidState(p).isEmpty() ? p : null;
-    }
-
-    // Pick a traversable 12-block transect with elevation changes. Vary approach direction.
-    void site() {
-        var rng=new Random(level.getSeed());
-        int dx=rng.nextBoolean()?1:-1, dz=0;
-        if(rng.nextBoolean()){dz=dx; dx=0;}
-        for(int i=0;i<3500;i++) {
-            int x=rng.nextInt(129)-64+(i/500)*160,z=rng.nextInt(129)-64;
-            var first=surface(x,z);
-            if(first==null) continue;
-            var last=first;
-            int relief=0;
-            for(int n=1;n<=12;n++) {
-                var next=surface(x+dx*n,z+dz*n);
-                if(next==null || Math.abs(next.getY()-last.getY())>1) break;
-                relief+=Math.abs(next.getY()-last.getY());
-                last=next;
-                if(n==12 && relief>=2 && level.isEmptyBlock(next)) {
-                    var eye=Vec3.atBottomCenterOf(first).add(0,1.62,0);
-                    var ray=level.clip(new ClipContext(eye,Vec3.atCenterOf(last),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty()));
-                    if(ray.getType()==HitResult.Type.MISS) {start=first; target=last; return;}
-                }
-            }
-        }
-        throw new IllegalStateException("No suitable route for seed "+level.getSeed());
-    }
-
-    // Cache normal generation once. Include the entire legal area plus the observation horizon.
-    void snapshot() throws IOException {
-        Path path=Path.of(System.getProperty("bench.snapshot"));
-        if(!Files.exists(path)) {
-            site();
-            Path tmp=Files.createTempFile(path.getParent(),"world",".tmp");
-            try(var out=new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(tmp))))) {
-                out.writeLong(level.getSeed());
-                out.writeLong(start.asLong());
-                out.writeLong(target.asLong());
-                for(var pos:BlockPos.betweenClosed(start.offset(-54,-54,-54),start.offset(54,54,54))) {
-                    out.writeInt(Block.getId(level.getBlockState(pos)));
-                }
-            }
-            Files.move(tmp,path);
-        }
-        try(var in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(path))))) {
-            if(in.readLong()!=level.getSeed()) throw new IOException("Seed mismatch");
-            start=BlockPos.of(in.readLong());
-            target=BlockPos.of(in.readLong());
-            for(var pos:BlockPos.betweenClosed(start.offset(-54,-54,-54),start.offset(54,54,54))) {
-                var expected=Block.stateById(in.readInt());
-                if(level.getBlockState(pos)!=expected) level.setBlock(pos,expected,18);
-            }
-            if(in.read()!=-1) throw new IOException("Invalid snapshot");
-        }
-    }
+    BenchmarkTask task;
 
     @GameTest(maxTicks=3000)
     public void run(GameTestHelper h) throws Exception {
         level=h.getLevel();
         var server=level.getServer();
-        server.setDifficulty(Difficulty.PEACEFUL,true);
-        if(level.getSeed()!=Long.getLong("bench.seed") || level.getDifficulty()!=Difficulty.PEACEFUL)
+        var difficulty=Difficulty.valueOf(System.getProperty("bench.difficulty"));
+        server.setDifficulty(difficulty,true);
+        if(level.getSeed()!=Long.getLong("bench.seed") || level.getDifficulty()!=difficulty)
             throw new IllegalStateException("World configuration mismatch");
         var rules=level.getGameRules();
-        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,false,server);
+        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,Boolean.getBoolean("bench.mobs"),server);
         rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED,0,server);
-        snapshot();
-        System.out.println("BENCH site "+start+" "+target);
-        level.setBlockAndUpdate(target,Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
+        task=Class.forName(System.getProperty("bench.task")).asSubclass(BenchmarkTask.class)
+                .getConstructor(ServerLevel.class,String.class)
+                .newInstance(level,System.getProperty("bench.scenario"));
+        start=task.reset();
+        PlayerBlockBreakEvents.BEFORE.register((world,actor,pos,state,be)->
+            actor!=player || (world==level && task.canBreak(pos)));
         PlayerBlockBreakEvents.AFTER.register((world,actor,pos,state,be)->{
-            if(actor==player && world==level && pos.equals(target) && state.is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))) won=true;
+            if(actor==player && world==level) task.broken(pos,state.getBlock());
         });
-        if(!EntityPlayerMPFake.createFake("WoolPlayer",server,Vec3.atBottomCenterOf(start),0,0,
+        if(!EntityPlayerMPFake.createFake("BenchPlayer",server,Vec3.atBottomCenterOf(start),0,0,
                 level.dimension(),GameType.SURVIVAL,false)) throw new IllegalStateException("Spawn failed");
         socket=new Socket("127.0.0.1",Integer.getInteger("bench.port"));
         socket.setSoTimeout(5000);
@@ -125,9 +65,8 @@ public class Wool {
         output.println(System.getProperty("bench.token"));
         h.runAtTickTime(90,()->{
             // Clear generation-time settling differences immediately before recording tick zero.
-            try {snapshot();} catch(IOException e) {throw new UncheckedIOException(e);}
-            level.setBlockAndUpdate(target,Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
-            player=server.getPlayerList().getPlayerByName("WoolPlayer");
+            try {start=task.reset();} catch(IOException e) {throw new UncheckedIOException(e);}
+            player=server.getPlayerList().getPlayerByName("BenchPlayer");
             player.snapTo(Vec3.atBottomCenterOf(start),0,0);
             player.setDeltaMovement(Vec3.ZERO);
             player.getInventory().clearContent();
@@ -197,10 +136,7 @@ public class Wool {
                 var ray=level.clip(new ClipContext(eye,eye.add(dir.scale(20)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
                 if(ray.getType()!=HitResult.Type.BLOCK) continue;
                 var pos=ray.getBlockPos();
-                if(level.getBlockState(pos).is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))) {
-                    o.add("wool",JSON.toJsonTree(cell(pos)));
-                    break;
-                }
+                if(task.rayHit(o,pos)) break;
                 if(angle%30==0 && pitch%15==0) hits.add(List.of(angle,pitch,cell(pos),level.getBlockState(pos).toString()));
             }
         }
@@ -211,6 +147,7 @@ public class Wool {
             o.add("hit",JSON.toJsonTree(xyz(hit.getLocation())));
             o.addProperty("face",hit.getDirection().toString());
         }
+        task.observe(player,o);
         return o;
     }
 
@@ -218,8 +155,7 @@ public class Wool {
         var frame=new JsonObject();
         frame.add("obs",observe());
         capture(frame);
-        String reason=won?"success":!player.isAlive()?"death":!level.getBlockState(target).is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED))?"target_loss":
-            player.blockPosition().distSqr(start)>32*32?"bounds":tick>=limit?"timeout":null;
+        String reason=tick>=limit?"timeout":!player.isAlive()?"death":task.outcome(player,tick);
         if(reason!=null) frame.addProperty("end",reason);
         output.println(JSON.toJson(frame));
         if(reason!=null) {finish(h); return;}
@@ -229,7 +165,10 @@ public class Wool {
             controls.look(a.get("yaw").getAsFloat(),a.get("pitch").getAsFloat());
             controls.setForward(a.get("forward").getAsFloat());
             if(a.get("jump").getAsBoolean()) controls.start(EntityPlayerActionPack.ActionType.JUMP,EntityPlayerActionPack.Action.once());
-            boolean attack=a.get("attack").getAsBoolean();
+            boolean attack=a.get("attack").getAsBoolean() && player.pick(4.5,1,false) instanceof BlockHitResult hit
+                    && hit.getType()==HitResult.Type.BLOCK && task.canBreak(hit.getBlockPos());
+            a.addProperty("attack",attack);
+            output.println(JSON.toJson(a));
             if(attack!=attacking) {
                 controls.start(EntityPlayerActionPack.ActionType.ATTACK,attack?EntityPlayerActionPack.Action.continuous():null);
                 attacking=attack;

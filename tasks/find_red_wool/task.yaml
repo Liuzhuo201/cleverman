@@ -1,0 +1,18 @@
+id: find_red_wool
+name: Find the Red Wool
+version: 2
+adapter: bench.WoolTask
+difficulty: peaceful
+spawn_mobs: false
+max_ticks: 1200
+max_attempts: 5
+scoring: linear-100-v1
+default_scenario: ridge
+scenarios:
+  ridge:
+    version: 1
+    baseline: scout.js
+    description: A winding coarse_dirt trail starts at spawn. Watch for cliffs, turn to inspect the ground and follow visible footing.
+  unmarked:
+    version: 1
+    description: The forest ridge has no marked trail. Inspect visible footholds and look for ledges. Watch for cliffs even when approaching visible wool.
