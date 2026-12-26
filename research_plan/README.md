@@ -11,6 +11,7 @@ Each row is independently assignable. Add an owner and link an issue or PR when 
 | RP-01 | [Model-selected checkpoints](01-checkpoints.md) | Resume a development run at a verified decision boundary | Open | Proposed |
 | RP-02 | [Staged scoring](02-staged-scoring.md) | Re-score existing traces offline and inspect how policy rankings change | Open | Proposed |
 | RP-03 | [Model-built practice scenes](03-practice-scenes.md) | Let a model build and run a small, validated navigation exercise | Open | Proposed |
+| RP-04 | [Escaping strategy fixation](04-strategy-fixation.md) | Test when agents adjust a jump or choose another route | Open | Proposed |
 
 ## A shared first experiment
 
